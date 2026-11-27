@@ -1,0 +1,623 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file original="module" source-language="en-US" target-language="en-US" datatype="plaintext">
+    <body>
+      <trans-unit id="f7346207c8bd142bd41ed557b464ea03">
+        <source>A link needs an address the shop can follow.</source>
+        <target>A link needs an address the shop can follow.</target>
+      </trans-unit>
+      <trans-unit id="7089035ce3e679dd1c0f58dc1240d74a">
+        <source>A panel belongs to an entry on the menu bar.</source>
+        <target>A panel belongs to an entry on the menu bar.</target>
+      </trans-unit>
+      <trans-unit id="82dddf1e021bca63c7cf3e51a08735b0">
+        <source>A theme that calls no hook from this list places the menu itself with {widget name='m4p_megamenu'}.</source>
+        <target>A theme that calls no hook from this list places the menu itself with {widget name='m4p_megamenu'}.</target>
+      </trans-unit>
+      <trans-unit id="6e237625d864d19d5a6e1b50e64d81de">
+        <source>Across the menu</source>
+        <target>Across the menu</target>
+      </trans-unit>
+      <trans-unit id="4d3d769b812b6faa6b76e1a8abaece2d">
+        <source>Active</source>
+        <target>Active</target>
+      </trans-unit>
+      <trans-unit id="d2ba2bba60e6ba33a2547c630a4b8b6b">
+        <source>Add an entry</source>
+        <target>Add an entry</target>
+      </trans-unit>
+      <trans-unit id="70c3656b2216d86497242d9544dcb10a">
+        <source>Add below</source>
+        <target>Add below</target>
+      </trans-unit>
+      <trans-unit id="6c0a86ab68f78a7f61c79be2167584b8">
+        <source>Add missing tables, hooks and the back-office page</source>
+        <target>Add missing tables, hooks and the back-office page</target>
+      </trans-unit>
+      <trans-unit id="97b321b8d926ad1a222a541a03b0352c">
+        <source>Additional description of the category</source>
+        <target>Additional description of the category</target>
+      </trans-unit>
+      <trans-unit id="dd7bf230fde8d4836917806aff6a6b27">
+        <source>Address</source>
+        <target>Address</target>
+      </trans-unit>
+      <trans-unit id="e18a22d145b38e4fff582663b5b4ec1e">
+        <source>All brands</source>
+        <target>All brands</target>
+      </trans-unit>
+      <trans-unit id="ecf253735ac0cba84a9d2eeff1f1b87c">
+        <source>All suppliers</source>
+        <target>All suppliers</target>
+      </trans-unit>
+      <trans-unit id="2e4c76c4628e602bbf0a246c9b2e1977">
+        <source>An entry cannot be put inside itself.</source>
+        <target>An entry cannot be put inside itself.</target>
+      </trans-unit>
+      <trans-unit id="d6b6b668dbca9d4fe774bb654226ebe3">
+        <source>Animation</source>
+        <target>Animation</target>
+      </trans-unit>
+      <trans-unit id="fd078a47bc9ac972728b0302219b90c4">
+        <source>As wide as its contents, from the entry</source>
+        <target>As wide as its contents, from the entry</target>
+      </trans-unit>
+      <trans-unit id="454a5c95c970c24b3d747b01001fd13a">
+        <source>Badge</source>
+        <target>Badge</target>
+      </trans-unit>
+      <trans-unit id="87a1d48ee4ac66478206581455d33a87">
+        <source>Badge text</source>
+        <target>Badge text</target>
+      </trans-unit>
+      <trans-unit id="1be6f9eb563f3bf85c78b4219bf09de9">
+        <source>Brand</source>
+        <target>Brand</target>
+      </trans-unit>
+      <trans-unit id="3d3490d8f2ed05f914a211237e3ceb46">
+        <source>Builds the whole shop menu: entries from categories, CMS pages, brands, suppliers and links, with mega panels, a promo block and a mobile drawer.</source>
+        <target>Builds the whole shop menu: entries from categories, CMS pages, brands, suppliers and links, with mega panels, a promo block and a mobile drawer.</target>
+      </trans-unit>
+      <trans-unit id="111082bb18b636c4493e0370dce09f00">
+        <source>Button text</source>
+        <target>Button text</target>
+      </trans-unit>
+      <trans-unit id="ac37b115bc4e914c9ab63bd4a1c1746a">
+        <source>CMS category</source>
+        <target>CMS category</target>
+      </trans-unit>
+      <trans-unit id="622f3c75de9f3481ffc58c1f292c1c2b">
+        <source>CMS page</source>
+        <target>CMS page</target>
+      </trans-unit>
+      <trans-unit id="ea4788705e6873b424c65e91c2846b19">
+        <source>Cancel</source>
+        <target>Cancel</target>
+      </trans-unit>
+      <trans-unit id="3adbdb3ac060038aa0e6e6c138ef9873">
+        <source>Category</source>
+        <target>Category</target>
+      </trans-unit>
+      <trans-unit id="9b3d7ea6e0cf99ae03d7e80054bf65c9">
+        <source>Category description</source>
+        <target>Category description</target>
+      </trans-unit>
+      <trans-unit id="ec0c11f6ed2bb3869da2880985395067">
+        <source>Change the icon</source>
+        <target>Change the icon</target>
+      </trans-unit>
+      <trans-unit id="d3d2e617335f08df83599665eef8a418">
+        <source>Close</source>
+        <target>Close</target>
+      </trans-unit>
+      <trans-unit id="525f78e51c202362f8bba909b6cb259f">
+        <source>Closes after</source>
+        <target>Closes after</target>
+      </trans-unit>
+      <trans-unit id="517a8a7dbf1f6e371509817de328e396">
+        <source>Customer groups</source>
+        <target>Customer groups</target>
+      </trans-unit>
+      <trans-unit id="f2a6c498fb90ee345d997f888fce3b18">
+        <source>Delete</source>
+        <target>Delete</target>
+      </trans-unit>
+      <trans-unit id="f0b6d1efaf4f7c78f7a33bd0cf7b7a9d">
+        <source>Desktop and mobile</source>
+        <target>Desktop and mobile</target>
+      </trans-unit>
+      <trans-unit id="34c8fcea818db1ee8b5d8cbe23bd971f">
+        <source>Desktop only</source>
+        <target>Desktop only</target>
+      </trans-unit>
+      <trans-unit id="4e40bf1686b0048756563d38c04117e9">
+        <source>Drag an entry to move it or change its order. Three levels: menu bar, column, link.</source>
+        <target>Drag an entry to move it or change its order. Three levels: menu bar, column, link.</target>
+      </trans-unit>
+      <trans-unit id="6da4f57facad42168f6cce36e3bc7de0">
+        <source>Draws the menu and its panels</source>
+        <target>Draws the menu and its panels</target>
+      </trans-unit>
+      <trans-unit id="29660c0c0abada95ba295ecbe8c1a83c">
+        <source>Entries below</source>
+        <target>Entries below</target>
+      </trans-unit>
+      <trans-unit id="8f3a12080747716d6cadeb08de9e2473">
+        <source>Entry %s was left out (%s).</source>
+        <target>Entry %s was left out (%s).</target>
+      </trans-unit>
+      <trans-unit id="6c0ad85bb7d992cdd08d6882bf45c8c8">
+        <source>Entry type</source>
+        <target>Entry type</target>
+      </trans-unit>
+      <trans-unit id="9e1a8395c00f7482e1d21b159ce12a4b">
+        <source>Fade in</source>
+        <target>Fade in</target>
+      </trans-unit>
+      <trans-unit id="6c035d009b1076704c910c50301de592">
+        <source>Fill the menu from ps_mainmenu</source>
+        <target>Fill the menu from ps_mainmenu</target>
+      </trans-unit>
+      <trans-unit id="c50865950def8664d76e68be580c64e3">
+        <source>Filter by name</source>
+        <target>Filter by name</target>
+      </trans-unit>
+      <trans-unit id="b24ce0cd392a5b0b8dedc66c25213594">
+        <source>Free</source>
+        <target>Free</target>
+      </trans-unit>
+      <trans-unit id="0101316665d4f82adaa26d86fbbb2d6e">
+        <source>Heading</source>
+        <target>Heading</target>
+      </trans-unit>
+      <trans-unit id="8b8073a6172dab297c7f567ff06fa4fc">
+        <source>Heading without a link</source>
+        <target>Heading without a link</target>
+      </trans-unit>
+      <trans-unit id="92c133045c671c963f7b773703105afd">
+        <source>Hook the theme draws it on</source>
+        <target>Hook the theme draws it on</target>
+      </trans-unit>
+      <trans-unit id="eed2a37c3d74e856d69d6eeb18eb9f2a">
+        <source>How many at most, 0 for no limit</source>
+        <target>How many at most, 0 for no limit</target>
+      </trans-unit>
+      <trans-unit id="b4947d16cd06f3ede901cd73e29ed305">
+        <source>I know these actions replace the menu of this shop.</source>
+        <target>I know these actions replace the menu of this shop.</target>
+      </trans-unit>
+      <trans-unit id="817434295a673aed431435658b65d9a7">
+        <source>Icon</source>
+        <target>Icon</target>
+      </trans-unit>
+      <trans-unit id="85282711df24f55eb6e9156facebee6d">
+        <source>Image address</source>
+        <target>Image address</target>
+      </trans-unit>
+      <trans-unit id="98dd43dfae05b11befe1f140e0ec787a">
+        <source>Installed</source>
+        <target>Installed</target>
+      </trans-unit>
+      <trans-unit id="b7e0a640e668816e31ccdd801d4cb47d">
+        <source>Items in this shop menu</source>
+        <target>Items in this shop menu</target>
+      </trans-unit>
+      <trans-unit id="b021df6aac4654c454f46c77646e745f">
+        <source>Label</source>
+        <target>Label</target>
+      </trans-unit>
+      <trans-unit id="a41addfc0a5a366191c5419f433c3f24">
+        <source>Layout: classic</source>
+        <target>Layout: classic</target>
+      </trans-unit>
+      <trans-unit id="d7ab6e2690e67d600b36831d18bb2504">
+        <source>Layout: columns and a promo</source>
+        <target>Layout: columns and a promo</target>
+      </trans-unit>
+      <trans-unit id="e40268ff6b8d8c6daa6b129bb92e9579">
+        <source>Layout: sections on hover</source>
+        <target>Layout: sections on hover</target>
+      </trans-unit>
+      <trans-unit id="97e7c9a7d06eac006a28bf05467fcc8b">
+        <source>Link</source>
+        <target>Link</target>
+      </trans-unit>
+      <trans-unit id="e33239bec2e4a45d02ced12d058c4be1">
+        <source>M4P Menu and mega menu</source>
+        <target>M4P Menu and mega menu</target>
+      </trans-unit>
+      <trans-unit id="915a3155b8821e0bb30a29dea0e95b7a">
+        <source>Menu filled from ps_mainmenu: %d entries.</source>
+        <target>Menu filled from ps_mainmenu: %d entries.</target>
+      </trans-unit>
+      <trans-unit id="c8191189adf7d5270c5487fdf328d5d4">
+        <source>Meta description of the category</source>
+        <target>Meta description of the category</target>
+      </trans-unit>
+      <trans-unit id="8412b4d39da93240f8804a15d4404233">
+        <source>Meta description of the product</source>
+        <target>Meta description of the product</target>
+      </trans-unit>
+      <trans-unit id="c07eb12ca0258052c4bd3e04c0b06782">
+        <source>Mobile only</source>
+        <target>Mobile only</target>
+      </trans-unit>
+      <trans-unit id="eb1b1de09b5cd3a809c4356a72bbadfd">
+        <source>Module role</source>
+        <target>Module role</target>
+      </trans-unit>
+      <trans-unit id="6bc362dbf494c61ea117fe3c71ca48a5">
+        <source>Move</source>
+        <target>Move</target>
+      </trans-unit>
+      <trans-unit id="eec3f4a1c94c27f5721c02df27e67404">
+        <source>Move the configured panels into the menu</source>
+        <target>Move the configured panels into the menu</target>
+      </trans-unit>
+      <trans-unit id="03c2e7e41ffc181a4e84080b4710e81e">
+        <source>New</source>
+        <target>New</target>
+      </trans-unit>
+      <trans-unit id="2372b454dd1f4081872c20c20443ff23">
+        <source>No icon</source>
+        <target>No icon</target>
+      </trans-unit>
+      <trans-unit id="45cfa20a04b0c9823b01ea0b1030b287">
+        <source>No icon matches.</source>
+        <target>No icon matches.</target>
+      </trans-unit>
+      <trans-unit id="6adf97f83acf6453d4a6a4b1070f3754">
+        <source>None</source>
+        <target>None</target>
+      </trans-unit>
+      <trans-unit id="d12fb360f73c34226d1e50228875d8cf">
+        <source>Not installed</source>
+        <target>Not installed</target>
+      </trans-unit>
+      <trans-unit id="e98689052eca2ce70ca95ba07ab6802d">
+        <source>Nothing ticked means every group.</source>
+        <target>Nothing ticked means every group.</target>
+      </trans-unit>
+      <trans-unit id="85a692706bc7597b6e32bc1d354c138f">
+        <source>On click</source>
+        <target>On click</target>
+      </trans-unit>
+      <trans-unit id="bf6fa43b96e419efec16f7241acd6ea6">
+        <source>On hover and on keyboard focus</source>
+        <target>On hover and on keyboard focus</target>
+      </trans-unit>
+      <trans-unit id="8fe1c89be3c8fcbd1edeaae71dfc558e">
+        <source>Only what the menu editor holds</source>
+        <target>Only what the menu editor holds</target>
+      </trans-unit>
+      <trans-unit id="4e19dbb36cb25d396da4b8d629eb2121">
+        <source>Open the menu editor</source>
+        <target>Open the menu editor</target>
+      </trans-unit>
+      <trans-unit id="9bd99a0beea48f10663fc4a7d7a33140">
+        <source>Opening</source>
+        <target>Opening</target>
+      </trans-unit>
+      <trans-unit id="df9643d507500b101fd02e4764f84c0e">
+        <source>Opens a panel</source>
+        <target>Opens a panel</target>
+      </trans-unit>
+      <trans-unit id="77aa7eabdc10ad8cf57120677b29dc37">
+        <source>Opens after</source>
+        <target>Opens after</target>
+      </trans-unit>
+      <trans-unit id="987a4edb6ec6feb67eff74c23d9a0df9">
+        <source>Opens in a new tab</source>
+        <target>Opens in a new tab</target>
+      </trans-unit>
+      <trans-unit id="069a28dfd3a7eacc8200852c66f565ed">
+        <source>Panel width</source>
+        <target>Panel width</target>
+      </trans-unit>
+      <trans-unit id="9abbec1c33633f5956dbbf0021918f7b">
+        <source>There is no panel from the earlier version to move, so the menu was left as it is.</source>
+        <target>There is no panel from the earlier version to move, so the menu was left as it is.</target>
+      </trans-unit>
+      <trans-unit id="003c1953690546484d960dfa6f0938d3">
+        <source>Panels moved into the menu: %1$d entries, %2$d columns, %3$d links, %4$d promo blocks.</source>
+        <target>Panels moved into the menu: %1$d entries, %2$d columns, %3$d links, %4$d promo blocks.</target>
+      </trans-unit>
+      <trans-unit id="e426f4ef7279caaa70a032e37c1d6d98">
+        <source>Part of the installation could not be completed. Check the shop logs.</source>
+        <target>Part of the installation could not be completed. Check the shop logs.</target>
+      </trans-unit>
+      <trans-unit id="25748d8bc75418c4d7465f2c24bee958">
+        <source>Pick a single shop in the multistore selector – the menu is configured per shop.</source>
+        <target>Pick a single shop in the multistore selector – the menu is configured per shop.</target>
+      </trans-unit>
+      <trans-unit id="d089d7758ac750a1214529092c58d0fc">
+        <source>Pick an entry to edit it.</source>
+        <target>Pick an entry to edit it.</target>
+      </trans-unit>
+      <trans-unit id="acb65b7b2f0eda768ec632f13df9ba50">
+        <source>Pick an icon</source>
+        <target>Pick an icon</target>
+      </trans-unit>
+      <trans-unit id="910de64d535bf3cad62a550ae39ff812">
+        <source>Points at</source>
+        <target>Points at</target>
+      </trans-unit>
+      <trans-unit id="deb10517653c255364175796ace3553f">
+        <source>Product</source>
+        <target>Product</target>
+      </trans-unit>
+      <trans-unit id="69ecb1de09ef461d3df35ed852688a5c">
+        <source>Products of this category</source>
+        <target>Products of this category</target>
+      </trans-unit>
+      <trans-unit id="0373dc46d0a87638848b9aa66199485d">
+        <source>Promo block in the panel</source>
+        <target>Promo block in the panel</target>
+      </trans-unit>
+      <trans-unit id="c3c6f8934f3494664e69b822d5b8ca1e">
+        <source>Publishes the menu data for the theme</source>
+        <target>Publishes the menu data for the theme</target>
+      </trans-unit>
+      <trans-unit id="c9cc8cce247e49bae79f15173ce97354">
+        <source>Save</source>
+        <target>Save</target>
+      </trans-unit>
+      <trans-unit id="dc0b81da78b7a02bcf38ace1715e0d7b">
+        <source>Save the settings</source>
+        <target>Save the settings</target>
+      </trans-unit>
+      <trans-unit id="9a7e58ee13cb727cb7c4acc68f4cafe5">
+        <source>Settings saved.</source>
+        <target>Settings saved.</target>
+      </trans-unit>
+      <trans-unit id="a742931804c776a241b4ceb7c5388acd">
+        <source>Shop menu</source>
+        <target>Shop menu</target>
+      </trans-unit>
+      <trans-unit id="c6245a75a10852595815161cbd4dc431">
+        <source>Short description of the product</source>
+        <target>Short description of the product</target>
+      </trans-unit>
+      <trans-unit id="2cd80b8fdf7cf9714f1f9fb8fb5fad44">
+        <source>Shown from</source>
+        <target>Shown from</target>
+      </trans-unit>
+      <trans-unit id="64613a46a1f088689b194b3e4342a93e">
+        <source>Shown on</source>
+        <target>Shown on</target>
+      </trans-unit>
+      <trans-unit id="265eea5b45c01587fca2ac8d73cf7d91">
+        <source>Slide down</source>
+        <target>Slide down</target>
+      </trans-unit>
+      <trans-unit id="6886b2d9c78d12e0ed209d0447c47e8b">
+        <source>Subtitle in the panel</source>
+        <target>Subtitle in the panel</target>
+      </trans-unit>
+      <trans-unit id="a8b9dcde8cd763c886c5cd654d0ba06c">
+        <source>Subtitle of a category in a panel</source>
+        <target>Subtitle of a category in a panel</target>
+      </trans-unit>
+      <trans-unit id="1092a4d8c0567bfa83229f1a8796b11c">
+        <source>Subtitle of a product in a panel</source>
+        <target>Subtitle of a product in a panel</target>
+      </trans-unit>
+      <trans-unit id="ec136b444eede3bc85639fac0dd06229">
+        <source>Supplier</source>
+        <target>Supplier</target>
+      </trans-unit>
+      <trans-unit id="5c820700b52607ed2ce2dc271d1074b8">
+        <source>Switch the module to drawing the menu first, or the storefront would be left without one.</source>
+        <target>Switch the module to drawing the menu first, or the storefront would be left without one.</target>
+      </trans-unit>
+      <trans-unit id="f3336759946fe5ad50d77fa4e43e3687">
+        <source>Tables, hooks and the back-office page are in place.</source>
+        <target>Tables, hooks and the back-office page are in place.</target>
+      </trans-unit>
+      <trans-unit id="e2749f76292c8dcf51d592620c44ffab">
+        <source>Tags are removed and the text is cut to 160 characters. A subtitle entered in the menu editor is kept.</source>
+        <target>Tags are removed and the text is cut to 160 characters. A subtitle entered in the menu editor is kept.</target>
+      </trans-unit>
+      <trans-unit id="fd64cd98549a82da1548b5e04f7d1752">
+        <source>Take ps_mainmenu off the storefront</source>
+        <target>Take ps_mainmenu off the storefront</target>
+      </trans-unit>
+      <trans-unit id="e73d80ce1466af447331694c5d0b3e65">
+        <source>Taken from the catalogue</source>
+        <target>Taken from the catalogue</target>
+      </trans-unit>
+      <trans-unit id="9dffbf69ffba8bc38bc4e01abf4b1675">
+        <source>Text</source>
+        <target>Text</target>
+      </trans-unit>
+      <trans-unit id="a6771fada9f617ef87c880d6a73ea596">
+        <source>Text of its own</source>
+        <target>Text of its own</target>
+      </trans-unit>
+      <trans-unit id="e81691a26d11ef9f844bd19beac013c8">
+        <source>That entry belongs to another shop.</source>
+        <target>That entry belongs to another shop.</target>
+      </trans-unit>
+      <trans-unit id="5a37c6b992388d9176d48483259d6d04">
+        <source>The change could not be saved.</source>
+        <target>The change could not be saved.</target>
+      </trans-unit>
+      <trans-unit id="1e0f67c91495bf23dce5eb622b5f89a7">
+        <source>The entry points at something the catalogue no longer has.</source>
+        <target>The entry points at something the catalogue no longer has.</target>
+      </trans-unit>
+      <trans-unit id="788829189aa993952c3c3522a057e8ec">
+        <source>The entry was put under something that is not in this menu.</source>
+        <target>The entry was put under something that is not in this menu.</target>
+      </trans-unit>
+      <trans-unit id="798b8757d73b531f28b12e8cd9d31eda">
+        <source>The menu holds three levels: bar, column, link.</source>
+        <target>The menu holds three levels: bar, column, link.</target>
+      </trans-unit>
+      <trans-unit id="bac734f2f7f6b4b742b343024bdc4bfd">
+        <source>The menu is empty. Add an entry, or fill it from ps_mainmenu in the module configuration.</source>
+        <target>The menu is empty. Add an entry, or fill it from ps_mainmenu in the module configuration.</target>
+      </trans-unit>
+      <trans-unit id="a5ddd90c5676b2b51ed25ccc1dc45dd3">
+        <source>The menu tables are missing. Add them first with the button above.</source>
+        <target>The menu tables are missing. Add them first with the button above.</target>
+      </trans-unit>
+      <trans-unit id="5fce512c8e07046af15bedbb93bca3f6">
+        <source>The menu tables are missing. Open the module configuration and add them there.</source>
+        <target>The menu tables are missing. Open the module configuration and add them there.</target>
+      </trans-unit>
+      <trans-unit id="4d80c776b893e9a34baff315a69cf8a6">
+        <source>The ones added here</source>
+        <target>The ones added here</target>
+      </trans-unit>
+      <trans-unit id="70689a5b31cd07cd421d9a1ec6bdbe94">
+        <source>The promo block needs a heading or a line of text.</source>
+        <target>The promo block needs a heading or a line of text.</target>
+      </trans-unit>
+      <trans-unit id="45ba1700b99d3b310c8bc26227dd7c5b">
+        <source>This account may not delete menu entries.</source>
+        <target>This account may not delete menu entries.</target>
+      </trans-unit>
+      <trans-unit id="9e44907bb71597b871f7d72e824ccc08">
+        <source>This account may not edit the menu.</source>
+        <target>This account may not edit the menu.</target>
+      </trans-unit>
+      <trans-unit id="22ae2a2b41ce92fa96054efffca2b4af">
+        <source>This entry needs a label.</source>
+        <target>This entry needs a label.</target>
+      </trans-unit>
+      <trans-unit id="15b571c780b21c728bca31629601d3f4">
+        <source>This shop has the module files but not its tables, which happens when a database from before this version is restored. Use the button below; nothing else works until the tables are there.</source>
+        <target>This shop has the module files but not its tables, which happens when a database from before this version is restored. Use the button below; nothing else works until the tables are there.</target>
+      </trans-unit>
+      <trans-unit id="3e3d3d84d97ba3788fc7f03209f20ef7">
+        <source>Tick the confirmation box: these actions replace the menu of this shop.</source>
+        <target>Tick the confirmation box: these actions replace the menu of this shop.</target>
+      </trans-unit>
+      <trans-unit id="bb021e298e5b8aaf31ebba708643cd2d">
+        <source>Two menus are on the storefront. Take ps_mainmenu off its hooks once this menu is the one you want.</source>
+        <target>Two menus are on the storefront. Take ps_mainmenu off its hooks once this menu is the one you want.</target>
+      </trans-unit>
+      <trans-unit id="d9c574aba369cd273cb7b9c271624364">
+        <source>Unknown entry type.</source>
+        <target>Unknown entry type.</target>
+      </trans-unit>
+      <trans-unit id="5901e2642d74fd6b78aa05a87cf78134">
+        <source>draws the menu on</source>
+        <target>draws the menu on</target>
+      </trans-unit>
+      <trans-unit id="241730c2d83e35f09f9c5e596fbf88e2">
+        <source>entries to import</source>
+        <target>entries to import</target>
+      </trans-unit>
+      <trans-unit id="c50c3b1ca82ba7b7ab55afdf66a2f6c9">
+        <source>milliseconds</source>
+        <target>milliseconds</target>
+      </trans-unit>
+      <trans-unit id="ed436ebcd0ef82b0f51926e325bd082e">
+        <source>off the storefront hooks</source>
+        <target>off the storefront hooks</target>
+      </trans-unit>
+      <trans-unit id="f35327981fe19b72286aba7b229ab049">
+        <source>ps_mainmenu could not be taken off its hooks.</source>
+        <target>ps_mainmenu could not be taken off its hooks.</target>
+      </trans-unit>
+      <trans-unit id="38a695fc653612d81c39e1e2892b8e14">
+        <source>ps_mainmenu no longer draws the menu. It stays installed, so putting it back is one click away.</source>
+        <target>ps_mainmenu no longer draws the menu. It stays installed, so putting it back is one click away.</target>
+      </trans-unit>
+      <trans-unit id="2b90a8da461692e6f891737ac4cb06e4">
+        <source>the menu tables are missing</source>
+        <target>the menu tables are missing</target>
+      </trans-unit>
+      <trans-unit id="3103a7d8f63cb184287c558ca51c6160">
+        <source>until</source>
+        <target>until</target>
+      </trans-unit>
+      <trans-unit id="7fbf630379ab17fa29188cbaab4d53de">
+        <source>Panel in the category row</source>
+        <target>Panel in the category row</target>
+      </trans-unit>
+      <trans-unit id="62e34e565cd93da7d0ff7ada46374f5a">
+        <source>Number of products next to the category name</source>
+        <target>Number of products next to the category name</target>
+      </trans-unit>
+      <trans-unit id="94d809b20ad9b9dfffdefc1a4dc67345">
+        <source>Products listed under each subcategory</source>
+        <target>Products listed under each subcategory</target>
+      </trans-unit>
+      <trans-unit id="de02482018f170d851cb0565cc8d1064">
+        <source>0 shows the subcategory names only. To pick the products yourself, set the entries below to the ones added here, add the subcategories under this entry and the products under each of them.</source>
+        <target>0 shows the subcategory names only. To pick the products yourself, set the entries below to the ones added here, add the subcategories under this entry and the products under each of them.</target>
+      </trans-unit>
+      <trans-unit id="01fcea8625686eebd9208c2011141e0f">
+        <source>Recommended product</source>
+        <target>Recommended product</target>
+      </trans-unit>
+      <trans-unit id="a9d98eec66c2e6c37ab5283c52012bf9">
+        <source>First product with a photo</source>
+        <target>First product with a photo</target>
+      </trans-unit>
+      <trans-unit id="1da590f3ad9f58aa74024bd598bb3dcf">
+        <source>Pick automatically</source>
+        <target>Pick automatically</target>
+      </trans-unit>
+      <trans-unit id="c2b02edbffa2cfab8179882953be1588">
+        <source>Type a name or reference</source>
+        <target>Type a name or reference</target>
+      </trans-unit>
+      <trans-unit id="cf8862001ce4b904079086cbe87be4d1">
+        <source>Without a pick the panel shows the first product with a photo in this category.</source>
+        <target>Without a pick the panel shows the first product with a photo in this category.</target>
+      </trans-unit>
+      <trans-unit id="622ed8555a2d31f927d4c27cc3508616">
+        <source>Links under the product</source>
+        <target>Links under the product</target>
+      </trans-unit>
+      <trans-unit id="083f62fcae98023532c130f6c6506bd5">
+        <source>Add a link</source>
+        <target>Add a link</target>
+      </trans-unit>
+      <trans-unit id="418a563a1290913c56620f8bf96e59c1">
+        <source>Remove the link</source>
+        <target>Remove the link</target>
+      </trans-unit>
+      <trans-unit id="f625f92dd252f42de0a6b030e8cf6645">
+        <source>Line above the recommended product</source>
+        <target>Line above the recommended product</target>
+      </trans-unit>
+      <trans-unit id="8b5803902c196b9ba4d2492e292cd0c6">
+        <source>Look of the menu</source>
+        <target>Look of the menu</target>
+      </trans-unit>
+      <trans-unit id="0aedffe0cc415157d124873116c99c78">
+        <source>Menu bar with a panel under each entry</source>
+        <target>Menu bar with a panel under each entry</target>
+      </trans-unit>
+      <trans-unit id="5cde3d1adb4e7c6c30624ee740b8a953">
+        <source>Category row with a full-width panel and a recommended product</source>
+        <target>Category row with a full-width panel and a recommended product</target>
+      </trans-unit>
+      <trans-unit id="4f2e5efe64570df6bf30326b9cac4c6f">
+        <source>In the category row, entries with a panel open it and the others stand on the right as links. The look comes from the theme.</source>
+        <target>In the category row, entries with a panel open it and the others stand on the right as links. The look comes from the theme.</target>
+      </trans-unit>
+      <trans-unit id="7a2e70a40b9a8adbcd809664d346c81c">
+        <source>Pack of the recommended product</source>
+        <target>Pack of the recommended product</target>
+      </trans-unit>
+      <trans-unit id="6f3519ba1269f30d3e72dc72996fc5ba">
+        <source>Unit of the price</source>
+        <target>Unit of the price</target>
+      </trans-unit>
+      <trans-unit id="c1f33de855fc691806ea86fc4492b5f8">
+        <source>Not shown</source>
+        <target>Not shown</target>
+      </trans-unit>
+      <trans-unit id="299edea7114fdbb0f35a23f4c64ae9a1">
+        <source>Product features shown with the recommended product: the pack next to the reference, the unit after the price, for example "/ kg".</source>
+        <target>Product features shown with the recommended product: the pack next to the reference, the unit after the price, for example "/ kg".</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

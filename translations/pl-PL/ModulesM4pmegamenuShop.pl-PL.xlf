@@ -1,0 +1,91 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file original="module" source-language="en-US" target-language="pl-PL" datatype="plaintext">
+    <body>
+      <trans-unit id="35e2e30e486dd8b1595cc1458368e7b8">
+        <source>Close the menu</source>
+        <target>Zamknij menu</target>
+      </trans-unit>
+      <trans-unit id="98a0605dec200b53407a0eae310e564b">
+        <source>Everything in %s</source>
+        <target>Wszystko: %s</target>
+      </trans-unit>
+      <trans-unit id="4d7a3b1c46041dc73dec5764f3a6b63a">
+        <source>Main menu</source>
+        <target>Menu główne</target>
+      </trans-unit>
+      <trans-unit id="b61541208db7fa7dba42c85224405911">
+        <source>Menu</source>
+        <target>Menu</target>
+      </trans-unit>
+      <trans-unit id="f7eca529310df7445ceb922db42707a4">
+        <source>Open the panel</source>
+        <target>Otwórz panel</target>
+      </trans-unit>
+      <trans-unit id="855c3eca6c7aaef477b4f03e4699944d">
+        <source>Sections</source>
+        <target>Sekcje</target>
+      </trans-unit>
+      <trans-unit id="af1b98adf7f686b84cd0b443e022b7a0">
+        <source>Categories</source>
+        <target>Kategorie</target>
+      </trans-unit>
+      <trans-unit id="ee1c9ea61c04ddfad47f47cd72c3f643">
+        <source>%count% product</source>
+        <target>%count% produkt</target>
+      </trans-unit>
+      <trans-unit id="78de86a20eb025cb0250bb9ae048678b">
+        <source>%count% products</source>
+        <target>%count% produkty</target>
+      </trans-unit>
+      <trans-unit id="4074e7efe1c928aab6f54adfd092e9a6">
+        <source>%count% products, many</source>
+        <target>%count% produktów</target>
+      </trans-unit>
+      <trans-unit id="01fcea8625686eebd9208c2011141e0f">
+        <source>Recommended product</source>
+        <target>Polecany produkt</target>
+      </trans-unit>
+      <trans-unit id="e4b0c9cfa88eed63a0836124b0afeb81">
+        <source>Recommended in this category</source>
+        <target>Polecamy w tej kategorii</target>
+      </trans-unit>
+      <trans-unit id="40fa73c9d0083043c6576dd2b40511e4">
+        <source>net</source>
+        <target>netto</target>
+      </trans-unit>
+      <trans-unit id="58d949771b2a49016259a9fb4fa7499e">
+        <source>gross</source>
+        <target>brutto</target>
+      </trans-unit>
+      <trans-unit id="ad1dc80acc06cb722feada5f3c0d26ee">
+        <source>Price after logging in</source>
+        <target>Cena po zalogowaniu</target>
+      </trans-unit>
+      <trans-unit id="1cfdf0e8d0c87a228c1f40d9bee7888b">
+        <source>Less</source>
+        <target>Mniej</target>
+      </trans-unit>
+      <trans-unit id="d3da97e2d9aee5c8fbe03156ad051c99">
+        <source>More</source>
+        <target>Więcej</target>
+      </trans-unit>
+      <trans-unit id="41a3c2fb94f2621c43a97930dc9d7b14">
+        <source>Quantity: %product%</source>
+        <target>Ilość: %product%</target>
+      </trans-unit>
+      <trans-unit id="ec211f7c20af43e742bf2570c3cb84f9">
+        <source>Add</source>
+        <target>Dodaj</target>
+      </trans-unit>
+      <trans-unit id="0557fa923dcee4d0f86b1409f5c2167f">
+        <source>Back</source>
+        <target>Wróć</target>
+      </trans-unit>
+      <trans-unit id="8bf10d3b2c69efaa92d5b5c55e0361fa">
+        <source>Show the whole category</source>
+        <target>Pokaż całą kategorię</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

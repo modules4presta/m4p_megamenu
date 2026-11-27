@@ -1,0 +1,26 @@
+{
+    "name": "modules4presta/m4p_megamenu",
+    "description": "A mega menu for PrestaShop: top-level categories open a panel of columns with icons, subcategory links and a promo banner.",
+    "type": "prestashop-module",
+    "license": "MIT",
+    "homepage": "https://nice-code.com/pl/oferta/moduly-prestashop",
+    "authors": [
+        {
+            "name": "Modules4Presta",
+            "email": "contact@modules4presta.io",
+            "homepage": "https://nice-code.com"
+        }
+    ],
+    "require": {
+        "php": ">=7.4"
+    },
+    "autoload": {
+        "classmap": [
+            "m4p_megamenu.php",
+            "classes/"
+        ]
+    },
+    "config": {
+        "prepend-autoloader": false
+    }
+}

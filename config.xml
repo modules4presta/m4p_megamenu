@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<module>
+  <name>m4p_megamenu</name>
+  <displayName><![CDATA[M4P Menu and mega menu]]></displayName>
+  <version><![CDATA[2.2.0]]></version>
+  <description><![CDATA[Builds the whole shop menu: entries from categories, CMS pages, brands, suppliers and links, with mega panels, a promo block and a mobile drawer.]]></description>
+  <author><![CDATA[Modules4Presta]]></author>
+  <tab><![CDATA[front_office_features]]></tab>
+  <is_configurable>1</is_configurable>
+  <need_instance>0</need_instance>
+  <limited_countries></limited_countries>
+</module>
