@@ -199,8 +199,8 @@ collapsed and the text is cut to 160 characters on a word.
 The storefront payload is one tree. Each node carries `id`, `type`, `label`, `description`, `url`,
 `icon` (the stored slug), `icon_svg` (the markup of the built-in set), `badge`, `target_blank`,
 `nofollow`, `devices`, `has_panel`, `layout`, `promo` and `children`. It is built once per shop, language and set of customer groups, stored in
-`m4p_menu_cache`, and emptied when the menu changes or when an object it points at is added,
-changed or deleted.
+`m4p_menu_cache`, and emptied when the menu changes, when an object it points at is added,
+changed or deleted, and when the shop's cache is cleared.
 
 Two hooks are offered:
 

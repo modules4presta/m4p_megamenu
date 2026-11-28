@@ -72,6 +72,9 @@ class M4p_MegaMenu extends Module implements WidgetInterface
     /** Hooks the module can draw the menu on, whichever the theme provides. */
     public const MOUNTS = ['displayTop', 'displayNav1', 'displayNav2'];
 
+    /** Shop cache clears that also have to empty the menu cache. */
+    public const CACHE_HOOKS = ['actionClearCompileCache', 'actionClearSf2Cache'];
+
     public const TRIGGERS = ['hover', 'click'];
 
     public const ANIMATIONS = ['none', 'fade', 'slide'];
@@ -91,7 +94,7 @@ class M4p_MegaMenu extends Module implements WidgetInterface
     {
         $this->name = 'm4p_megamenu';
         $this->tab = 'front_office_features';
-        $this->version = '2.2.0';
+        $this->version = '2.2.1';
         $this->author = 'Modules4Presta';
         $this->need_instance = 0;
         $this->ps_versions_compliancy = ['min' => '1.7.6.0', 'max' => _PS_VERSION_];
@@ -229,7 +232,17 @@ class M4p_MegaMenu extends Module implements WidgetInterface
      */
     private function hooks(): array
     {
-        return array_merge(['actionFrontControllerSetMedia'], self::MOUNTS, self::objectHooks());
+        return array_merge(['actionFrontControllerSetMedia'], self::CACHE_HOOKS, self::MOUNTS, self::objectHooks());
+    }
+
+    public function hookActionClearCompileCache(): void
+    {
+        M4pMenuRender::flush();
+    }
+
+    public function hookActionClearSf2Cache(): void
+    {
+        M4pMenuRender::flush();
     }
 
     public function hookActionObjectCategoryAddAfter(): void
