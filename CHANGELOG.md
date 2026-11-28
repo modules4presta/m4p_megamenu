@@ -4,6 +4,13 @@ All notable changes to this module are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the module uses
 [semantic versioning](https://semver.org/).
 
+## [2.2.1] - 2026-11-27
+
+### Changed
+
+- "Clear cache" in Advanced Parameters › Performance also empties the menu cache, so the menu is built again with
+  the shop's current images and settings.
+
 ## [2.2.0] - 2026-11-27
 
 ### Added
