@@ -193,7 +193,7 @@ class M4pMenuSchema
     public static function isInstalled(): bool
     {
         $rows = Db::getInstance()->executeS(
-            'SHOW TABLES LIKE "' . pSQL(_DB_PREFIX_ . 'm4p_menu_item') . '"'
+            'SHOW TABLES LIKE "' . pSQL(_DB_PREFIX_ . 'm4p_menu_item') . '"',
         );
 
         return !empty($rows);

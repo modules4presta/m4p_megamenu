@@ -14,6 +14,10 @@
     "require": {
         "php": ">=7.4"
     },
+    "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.40",
+        "squizlabs/php_codesniffer": "^3.7"
+    },
     "autoload": {
         "classmap": [
             "m4p_megamenu.php",
@@ -22,5 +26,11 @@
     },
     "config": {
         "prepend-autoloader": false
+    },
+    "scripts": {
+        "phpcs": "phpcs",
+        "phpcbf": "phpcbf",
+        "cs-check": "php-cs-fixer fix --dry-run --diff",
+        "cs-fix": "php-cs-fixer fix"
     }
 }

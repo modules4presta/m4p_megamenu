@@ -71,7 +71,7 @@ class M4pMenuMigrate
                     $parent === null ? M4pMenuItem::TYPE_LABEL : M4pMenuItem::TYPE_CATEGORY,
                     $parent ?? 0,
                     $languages,
-                    $title
+                    $title,
                 );
                 $heading->icon = M4pMegaMenuIcons::exists((string) ($column['icon'] ?? ''))
                     ? (string) $column['icon']
@@ -93,7 +93,7 @@ class M4pMenuMigrate
                         $linkPosition,
                         M4pMenuItem::TYPE_CATEGORY,
                         $idChild,
-                        $languages
+                        $languages,
                     );
 
                     if ($link->add()) {
@@ -212,7 +212,7 @@ class M4pMenuMigrate
 
         $rows = Db::getInstance()->executeS(
             'SELECT DISTINCT `id_parent` FROM `' . _DB_PREFIX_ . 'category`
-             WHERE `id_category` IN (' . implode(',', array_map('intval', $children)) . ')'
+             WHERE `id_category` IN (' . implode(',', array_map('intval', $children)) . ')',
         );
 
         if (!is_array($rows) || count($rows) !== 1) {

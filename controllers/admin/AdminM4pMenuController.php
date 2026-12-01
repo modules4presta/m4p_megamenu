@@ -29,7 +29,7 @@ class AdminM4pMenuController extends ModuleAdminController
             $this->errors[] = $this->trans(
                 'Pick a single shop in the multistore selector – the menu is configured per shop.',
                 [],
-                'Modules.M4pmegamenu.Admin'
+                'Modules.M4pmegamenu.Admin',
             );
 
             return;
@@ -39,7 +39,7 @@ class AdminM4pMenuController extends ModuleAdminController
             $this->errors[] = $this->trans(
                 'The menu tables are missing. Open the module configuration and add them there.',
                 [],
-                'Modules.M4pmegamenu.Admin'
+                'Modules.M4pmegamenu.Admin',
             );
 
             return;
@@ -77,7 +77,7 @@ class AdminM4pMenuController extends ModuleAdminController
         ]);
 
         $this->content .= $this->context->smarty->fetch(
-            _PS_MODULE_DIR_ . 'm4p_megamenu/views/templates/admin/menu.tpl'
+            _PS_MODULE_DIR_ . 'm4p_megamenu/views/templates/admin/menu.tpl',
         );
 
         $this->context->smarty->assign('content', $this->content);
@@ -129,7 +129,7 @@ class AdminM4pMenuController extends ModuleAdminController
             'products' => M4pMenuTree::searchProducts(
                 (string) Tools::getValue('q'),
                 (int) $this->context->shop->id,
-                (int) $this->context->language->id
+                (int) $this->context->language->id,
             ),
         ]);
     }
@@ -168,67 +168,67 @@ class AdminM4pMenuController extends ModuleAdminController
             M4pMenuTree::ERROR_FOREIGN_SHOP => $this->trans(
                 'That entry belongs to another shop.',
                 [],
-                'Modules.M4pmegamenu.Admin'
+                'Modules.M4pmegamenu.Admin',
             ),
             M4pMenuTree::ERROR_FOREIGN_PARENT => $this->trans(
                 'The entry was put under something that is not in this menu.',
                 [],
-                'Modules.M4pmegamenu.Admin'
+                'Modules.M4pmegamenu.Admin',
             ),
             M4pMenuTree::ERROR_UNKNOWN_TYPE => $this->trans(
                 'Unknown entry type.',
                 [],
-                'Modules.M4pmegamenu.Admin'
+                'Modules.M4pmegamenu.Admin',
             ),
             M4pMenuTree::ERROR_MISSING_OBJECT => $this->trans(
                 'The entry points at something the catalogue no longer has.',
                 [],
-                'Modules.M4pmegamenu.Admin'
+                'Modules.M4pmegamenu.Admin',
             ),
             M4pMenuTree::ERROR_LABEL_REQUIRED => $this->trans(
                 'This entry needs a label.',
                 [],
-                'Modules.M4pmegamenu.Admin'
+                'Modules.M4pmegamenu.Admin',
             ),
             M4pMenuTree::ERROR_URL_REQUIRED => $this->trans(
                 'A link needs an address the shop can follow.',
                 [],
-                'Modules.M4pmegamenu.Admin'
+                'Modules.M4pmegamenu.Admin',
             ),
             M4pMenuTree::ERROR_PANEL_DEPTH => $this->trans(
                 'A panel belongs to an entry on the menu bar.',
                 [],
-                'Modules.M4pmegamenu.Admin'
+                'Modules.M4pmegamenu.Admin',
             ),
             M4pMenuTree::ERROR_TOO_DEEP => $this->trans(
                 'The menu holds three levels: bar, column, link.',
                 [],
-                'Modules.M4pmegamenu.Admin'
+                'Modules.M4pmegamenu.Admin',
             ),
             M4pMenuTree::ERROR_CYCLE => $this->trans(
                 'An entry cannot be put inside itself.',
                 [],
-                'Modules.M4pmegamenu.Admin'
+                'Modules.M4pmegamenu.Admin',
             ),
             M4pMenuTree::ERROR_PROMO_EMPTY => $this->trans(
                 'The promo block needs a heading or a line of text.',
                 [],
-                'Modules.M4pmegamenu.Admin'
+                'Modules.M4pmegamenu.Admin',
             ),
             M4pMenuTree::ERROR_NOT_SAVED => $this->trans(
                 'The change could not be saved.',
                 [],
-                'Modules.M4pmegamenu.Admin'
+                'Modules.M4pmegamenu.Admin',
             ),
             'no_edit_rights' => $this->trans(
                 'This account may not edit the menu.',
                 [],
-                'Modules.M4pmegamenu.Admin'
+                'Modules.M4pmegamenu.Admin',
             ),
             'no_delete_rights' => $this->trans(
                 'This account may not delete menu entries.',
                 [],
-                'Modules.M4pmegamenu.Admin'
+                'Modules.M4pmegamenu.Admin',
             ),
         ];
 
@@ -359,7 +359,7 @@ class AdminM4pMenuController extends ModuleAdminController
         if (!empty($result['ok'])) {
             $result['tree'] = $this->treePayload(
                 (int) $this->context->shop->id,
-                (int) $this->context->language->id
+                (int) $this->context->language->id,
             );
         }
 
@@ -414,7 +414,7 @@ class AdminM4pMenuController extends ModuleAdminController
                 'product_promo_name' => M4pMenuTree::objectName(
                     M4pMenuItem::TYPE_PRODUCT,
                     (int) $row['id_product_promo'],
-                    $idLang
+                    $idLang,
                 ),
                 'links' => $this->linksPayload($id, $languages),
             ];
@@ -515,7 +515,7 @@ class AdminM4pMenuController extends ModuleAdminController
         $rows = Db::getInstance()->executeS(
             'SELECT l.* FROM `' . _DB_PREFIX_ . 'm4p_menu_item_lang` l
              JOIN `' . _DB_PREFIX_ . 'm4p_menu_item` i ON i.`id_m4p_menu_item` = l.`id_m4p_menu_item`
-             WHERE i.`id_shop` = ' . (int) $idShop
+             WHERE i.`id_shop` = ' . (int) $idShop,
         );
 
         $out = [];
@@ -556,7 +556,7 @@ class AdminM4pMenuController extends ModuleAdminController
         $rows = Db::getInstance()->executeS(
             'SELECT g.* FROM `' . _DB_PREFIX_ . 'm4p_menu_item_group` g
              JOIN `' . _DB_PREFIX_ . 'm4p_menu_item` i ON i.`id_m4p_menu_item` = g.`id_m4p_menu_item`
-             WHERE i.`id_shop` = ' . (int) $idShop
+             WHERE i.`id_shop` = ' . (int) $idShop,
         );
 
         $out = [];

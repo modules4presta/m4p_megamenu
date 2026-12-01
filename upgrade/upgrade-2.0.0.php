@@ -86,7 +86,7 @@ function upgrade_module_2_0_0($module)
     // settings keeps them and one that inherited the global row still does.
     $rows = Db::getInstance()->executeS(
         'SELECT `id_configuration`, `value` FROM `' . _DB_PREFIX_ . 'configuration`
-         WHERE `name` = "' . pSQL(M4p_MegaMenu::CFG) . '"'
+         WHERE `name` = "' . pSQL(M4p_MegaMenu::CFG) . '"',
     );
 
     foreach ($rows as $row) {
@@ -110,7 +110,7 @@ function upgrade_module_2_0_0($module)
         Db::getInstance()->update(
             'configuration',
             ['value' => pSQL(M4p_MegaMenu::encode($data)), 'date_upd' => date('Y-m-d H:i:s')],
-            'id_configuration = ' . (int) $row['id_configuration']
+            'id_configuration = ' . (int) $row['id_configuration'],
         );
     }
 
@@ -126,7 +126,7 @@ function upgrade_module_2_0_0($module)
     $module->registerHook(array_merge(
         ['actionFrontControllerSetMedia'],
         M4p_MegaMenu::MOUNTS,
-        M4p_MegaMenu::objectHooks()
+        M4p_MegaMenu::objectHooks(),
     ));
 
     foreach (Shop::getShops(false) as $shop) {
@@ -143,7 +143,7 @@ function upgrade_module_2_0_0($module)
                 'enabled' => array_map('intval', (array) $data['enabled']),
                 'categories' => is_array($data['categories'] ?? null) ? $data['categories'] : [],
             ],
-            true
+            true,
         );
     }
 
