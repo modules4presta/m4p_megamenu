@@ -226,7 +226,7 @@ class M4pMenuItem extends ObjectModel
     {
         $max = Db::getInstance()->getValue(
             'SELECT MAX(`position`) FROM `' . _DB_PREFIX_ . 'm4p_menu_item`
-             WHERE `id_shop` = ' . (int) $idShop . ' AND `id_parent` = ' . (int) $idParent
+             WHERE `id_shop` = ' . (int) $idShop . ' AND `id_parent` = ' . (int) $idParent,
         );
 
         return $max === null || $max === false ? 0 : (int) $max + 1;
@@ -299,7 +299,7 @@ class M4pMenuItem extends ObjectModel
     {
         $rows = Db::getInstance()->executeS(
             'SELECT `id_group` FROM `' . _DB_PREFIX_ . 'm4p_menu_item_group`
-             WHERE `id_m4p_menu_item` = ' . (int) $this->id
+             WHERE `id_m4p_menu_item` = ' . (int) $this->id,
         );
 
         return is_array($rows) ? array_map('intval', array_column($rows, 'id_group')) : [];
@@ -370,7 +370,7 @@ class M4pMenuItem extends ObjectModel
     {
         $rows = Db::getInstance()->executeS(
             'SELECT `id_m4p_menu_item` FROM `' . _DB_PREFIX_ . 'm4p_menu_item`
-             WHERE `id_parent` = ' . (int) $idParent
+             WHERE `id_parent` = ' . (int) $idParent,
         );
 
         return is_array($rows) ? array_map('intval', array_column($rows, 'id_m4p_menu_item')) : [];
@@ -387,7 +387,7 @@ class M4pMenuItem extends ObjectModel
     {
         $rows = Db::getInstance()->executeS(
             'SELECT `id_m4p_menu_item` FROM `' . _DB_PREFIX_ . 'm4p_menu_item`
-             WHERE `id_shop` = ' . (int) $idShop . ' AND `id_parent` = 0'
+             WHERE `id_shop` = ' . (int) $idShop . ' AND `id_parent` = 0',
         );
 
         foreach (is_array($rows) ? $rows : [] as $row) {

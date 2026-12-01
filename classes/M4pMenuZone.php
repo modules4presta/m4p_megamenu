@@ -89,7 +89,7 @@ class M4pMenuZone extends ObjectModel
     {
         $rows = Db::getInstance()->executeS(
             'SELECT `id_m4p_menu_zone` FROM `' . _DB_PREFIX_ . 'm4p_menu_zone`
-             WHERE `id_m4p_menu_item` = ' . (int) $idItem . ' ORDER BY `position`'
+             WHERE `id_m4p_menu_item` = ' . (int) $idItem . ' ORDER BY `position`',
         );
 
         $out = [];

@@ -81,7 +81,7 @@ class M4pMenuImport
             'SELECT DISTINCT h.`name` FROM `' . _DB_PREFIX_ . 'hook_module` hm
              JOIN `' . _DB_PREFIX_ . 'hook` h ON h.`id_hook` = hm.`id_hook`
              WHERE hm.`id_module` = ' . $idModule . '
-               AND h.`name` IN ("displayTop", "displayNav", "displayNav1", "displayNav2")'
+               AND h.`name` IN ("displayTop", "displayNav", "displayNav1", "displayNav2")',
         );
 
         return is_array($rows) ? array_column($rows, 'name') : [];
@@ -232,7 +232,7 @@ class M4pMenuImport
                 'SELECT l.`new_window`, ll.`id_lang`, ll.`label`, ll.`link`
                  FROM `' . _DB_PREFIX_ . 'linksmenutop` l
                  JOIN `' . _DB_PREFIX_ . 'linksmenutop_lang` ll ON ll.`id_linksmenutop` = l.`id_linksmenutop`
-                 WHERE l.`id_linksmenutop` = ' . $idObject . ' AND ll.`id_shop` = ' . (int) $idShop
+                 WHERE l.`id_linksmenutop` = ' . $idObject . ' AND ll.`id_shop` = ' . (int) $idShop,
             );
 
             foreach (is_array($rows) ? $rows : [] as $row) {

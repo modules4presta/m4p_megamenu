@@ -57,7 +57,7 @@ class M4pMenuRender
 
         $stored = Db::getInstance()->getValue(
             'SELECT `payload` FROM `' . _DB_PREFIX_ . 'm4p_menu_cache`
-             WHERE `cache_key` = "' . pSQL($key) . '"'
+             WHERE `cache_key` = "' . pSQL($key) . '"',
         );
 
         if (is_string($stored) && $stored !== '') {
@@ -79,7 +79,7 @@ class M4pMenuRender
             ],
             false,
             true,
-            Db::REPLACE
+            Db::REPLACE,
         );
 
         return $payload;
@@ -94,7 +94,7 @@ class M4pMenuRender
     {
         Db::getInstance()->delete(
             'm4p_menu_cache',
-            $idShop === null ? '1' : 'id_shop = ' . (int) $idShop
+            $idShop === null ? '1' : 'id_shop = ' . (int) $idShop,
         );
     }
 
@@ -111,7 +111,7 @@ class M4pMenuRender
         $used = (bool) Db::getInstance()->getValue(
             'SELECT COUNT(*) FROM `' . _DB_PREFIX_ . 'm4p_menu_item`
              WHERE `type` = "' . pSQL($type) . '"',
-            false
+            false,
         );
 
         if ($used) {
@@ -131,7 +131,7 @@ class M4pMenuRender
         $used = (bool) Db::getInstance()->getValue(
             'SELECT COUNT(*) FROM `' . _DB_PREFIX_ . 'm4p_menu_item`
              WHERE `source` = "' . pSQL($source) . '"',
-            false
+            false,
         );
 
         if ($used) {
@@ -152,7 +152,7 @@ class M4pMenuRender
              WHERE `type` = "' . pSQL(M4pMenuItem::TYPE_PRODUCT) . '"
                 OR `source` = "' . pSQL(M4pMenuItem::SOURCE_PRODUCTS) . '"
                 OR (`id_parent` = 0 AND `has_panel` = 1 AND `type` = "' . pSQL(M4pMenuItem::TYPE_CATEGORY) . '")',
-            false
+            false,
         );
 
         if ($used) {
@@ -211,7 +211,7 @@ class M4pMenuRender
                 'id_shop' => $idShop,
                 'id_lang' => $idLang,
                 'groups' => $groups,
-            ]
+            ],
         );
 
         return $nodes;
@@ -379,7 +379,7 @@ class M4pMenuRender
                     $nodes[$i]['children'][$k]['children'] = array_slice(
                         $lists[$child['id_object']] ?? [],
                         0,
-                        $node['group_products']
+                        $node['group_products'],
                     );
                 }
             }
@@ -422,7 +422,7 @@ class M4pMenuRender
             'SELECT c.`id_category`, COUNT(DISTINCT cp.`id_product`) AS n
              FROM `' . _DB_PREFIX_ . 'category` c' . self::subtreeProductsJoin($idShop) . '
              WHERE c.`id_category` IN (' . implode(',', $ids) . ')
-             GROUP BY c.`id_category`'
+             GROUP BY c.`id_category`',
         );
 
         $out = [];
@@ -456,7 +456,7 @@ class M4pMenuRender
                ON pl.`id_product` = p.`id_product` AND pl.`id_lang` = ' . (int) $idLang . '
                   AND pl.`id_shop` = ' . (int) $idShop . '
              WHERE c.`id_category` IN (' . implode(',', array_map('intval', array_keys($limits))) . ')
-             ORDER BY c.`id_category`, c2.`nleft`, cp.`position`'
+             ORDER BY c.`id_category`, c2.`nleft`, cp.`position`',
         );
 
         $link = Context::getContext()->link;
@@ -474,7 +474,7 @@ class M4pMenuRender
                 $idProduct,
                 (string) $row['name'],
                 $link->getProductLink($idProduct, (string) $row['link_rewrite'], null, null, $idLang, $idShop),
-                ''
+                '',
             );
         }
 
@@ -497,7 +497,7 @@ class M4pMenuRender
              JOIN `' . _DB_PREFIX_ . 'image_shop` ims
                ON ims.`id_product` = cp.`id_product` AND ims.`id_shop` = ' . (int) $idShop . ' AND ims.`cover` = 1
              WHERE c.`id_category` IN (' . implode(',', array_map('intval', $ids)) . ')
-             ORDER BY c.`id_category`, (c2.`id_category` = c.`id_category`) DESC, c2.`nleft`, cp.`position`'
+             ORDER BY c.`id_category`, (c2.`id_category` = c.`id_category`) DESC, c2.`nleft`, cp.`position`',
         );
 
         $out = [];
@@ -535,7 +535,7 @@ class M4pMenuRender
                   AND pl.`id_shop` = ' . (int) $idShop . '
              LEFT JOIN `' . _DB_PREFIX_ . 'image_shop` ims
                ON ims.`id_product` = p.`id_product` AND ims.`id_shop` = ' . (int) $idShop . ' AND ims.`cover` = 1
-             WHERE p.`id_product` IN (' . $in . ')'
+             WHERE p.`id_product` IN (' . $in . ')',
         );
 
         $features = self::packAndUnit($ids, $idLang);
@@ -586,7 +586,7 @@ class M4pMenuRender
              JOIN `' . _DB_PREFIX_ . 'feature_value_lang` fvl
                ON fvl.`id_feature_value` = fp.`id_feature_value` AND fvl.`id_lang` = ' . (int) $idLang . '
              WHERE fp.`id_product` IN (' . implode(',', array_map('intval', $ids)) . ')
-               AND fp.`id_feature` IN (' . implode(',', $wanted) . ')'
+               AND fp.`id_feature` IN (' . implode(',', $wanted) . ')',
         );
 
         $byFeature = array_flip($wanted);
@@ -620,7 +620,7 @@ class M4pMenuRender
         $rows = Db::getInstance()->executeS(
             'SELECT `id_category`, `link_rewrite` FROM `' . _DB_PREFIX_ . 'category_lang`
              WHERE `id_category` IN (' . implode(',', array_map('intval', $ids)) . ')
-               AND `id_lang` = ' . (int) $idLang . ' AND `id_shop` = ' . (int) $idShop
+               AND `id_lang` = ' . (int) $idLang . ' AND `id_shop` = ' . (int) $idShop,
         );
 
         $link = Context::getContext()->link;
@@ -665,7 +665,7 @@ class M4pMenuRender
                ON zl.`id_m4p_menu_zone` = z.`id_m4p_menu_zone` AND zl.`id_lang` = ' . (int) $idLang . '
              WHERE i.`id_shop` = ' . (int) $idShop . '
                AND z.`kind` = "' . pSQL(M4pMenuZone::KIND_LINKS) . '" AND z.`active` = 1
-             ORDER BY z.`id_m4p_menu_item`, z.`position`'
+             ORDER BY z.`id_m4p_menu_item`, z.`position`',
         );
 
         $out = [];
@@ -761,7 +761,7 @@ class M4pMenuRender
         $found = Db::getInstance()->executeS(
             'SELECT g.`id_m4p_menu_item`, g.`id_group` FROM `' . _DB_PREFIX_ . 'm4p_menu_item_group` g
              JOIN `' . _DB_PREFIX_ . 'm4p_menu_item` i ON i.`id_m4p_menu_item` = g.`id_m4p_menu_item`
-             WHERE i.`id_shop` = ' . (int) $idShop
+             WHERE i.`id_shop` = ' . (int) $idShop,
         );
 
         foreach (is_array($found) ? $found : [] as $row) {
@@ -795,7 +795,7 @@ class M4pMenuRender
                AND z.`kind` = "' . pSQL(M4pMenuZone::KIND_PROMO) . '"
                AND z.`active` = 1
                AND (z.`date_from` IS NULL OR z.`date_from` <= "' . pSQL($now) . '")
-               AND (z.`date_to` IS NULL OR z.`date_to` >= "' . pSQL($now) . '")'
+               AND (z.`date_to` IS NULL OR z.`date_to` >= "' . pSQL($now) . '")',
         );
 
         $out = [];
@@ -878,7 +878,7 @@ class M4pMenuRender
                      JOIN `' . _DB_PREFIX_ . 'category_group` cg
                        ON cg.`id_category` = c.`id_category` AND cg.`id_group` IN (' . self::groupList($groups) . ')
                      WHERE c.`id_category` IN (' . $in . ') AND c.`active` = 1
-                     GROUP BY c.`id_category`'
+                     GROUP BY c.`id_category`',
                 );
 
                 foreach (is_array($rows) ? $rows : [] as $row) {
@@ -890,7 +890,7 @@ class M4pMenuRender
                             (string) $row['link_rewrite'],
                             $idLang,
                             null,
-                            $idShop
+                            $idShop,
                         ),
                     ];
                 }
@@ -905,7 +905,7 @@ class M4pMenuRender
                           AND cl.`id_shop` = ' . (int) $idShop . '
                      JOIN `' . _DB_PREFIX_ . 'cms_shop` cshop
                        ON cshop.`id_cms` = c.`id_cms` AND cshop.`id_shop` = ' . (int) $idShop . '
-                     WHERE c.`id_cms` IN (' . $in . ') AND c.`active` = 1'
+                     WHERE c.`id_cms` IN (' . $in . ') AND c.`active` = 1',
                 );
 
                 foreach (is_array($rows) ? $rows : [] as $row) {
@@ -923,7 +923,7 @@ class M4pMenuRender
                      JOIN `' . _DB_PREFIX_ . 'cms_category_lang` cl
                        ON cl.`id_cms_category` = c.`id_cms_category` AND cl.`id_lang` = ' . (int) $idLang . '
                           AND cl.`id_shop` = ' . (int) $idShop . '
-                     WHERE c.`id_cms_category` IN (' . $in . ') AND c.`active` = 1'
+                     WHERE c.`id_cms_category` IN (' . $in . ') AND c.`active` = 1',
                 );
 
                 foreach (is_array($rows) ? $rows : [] as $row) {
@@ -932,7 +932,7 @@ class M4pMenuRender
                         'url' => $link->getCMSCategoryLink(
                             (int) $row['id_cms_category'],
                             (string) $row['link_rewrite'],
-                            $idLang
+                            $idLang,
                         ),
                     ];
                 }
@@ -944,7 +944,7 @@ class M4pMenuRender
                 $primary = 'id_' . $table;
                 $rows = Db::getInstance()->executeS(
                     'SELECT `' . $primary . '`, `name` FROM `' . _DB_PREFIX_ . $table . '`
-                     WHERE `' . $primary . '` IN (' . $in . ') AND `active` = 1'
+                     WHERE `' . $primary . '` IN (' . $in . ') AND `active` = 1',
                 );
 
                 foreach (is_array($rows) ? $rows : [] as $row) {
@@ -969,7 +969,7 @@ class M4pMenuRender
                           AND pl.`id_shop` = ' . (int) $idShop . '
                      JOIN `' . _DB_PREFIX_ . 'product_shop` ps
                        ON ps.`id_product` = p.`id_product` AND ps.`id_shop` = ' . (int) $idShop . '
-                     WHERE p.`id_product` IN (' . $in . ') AND ps.`active` = 1'
+                     WHERE p.`id_product` IN (' . $in . ') AND ps.`active` = 1',
                 );
 
                 foreach (is_array($rows) ? $rows : [] as $row) {
@@ -982,7 +982,7 @@ class M4pMenuRender
                             null,
                             null,
                             $idLang,
-                            $idShop
+                            $idShop,
                         ),
                     ];
                 }
@@ -1013,8 +1013,10 @@ class M4pMenuRender
 
         foreach ($rows as $row) {
             $source = (string) $row['source'];
-            if ((int) $row['id_object'] === 0
-                || !in_array($source, [M4pMenuItem::SOURCE_CHILDREN, M4pMenuItem::SOURCE_PRODUCTS], true)) {
+            if (
+                (int) $row['id_object'] === 0
+                || !in_array($source, [M4pMenuItem::SOURCE_CHILDREN, M4pMenuItem::SOURCE_PRODUCTS], true)
+            ) {
                 continue;
             }
 
@@ -1059,7 +1061,7 @@ class M4pMenuRender
                  WHERE c.`id_parent` IN (' . implode(',', array_map('intval', array_keys($categories))) . ')
                    AND c.`active` = 1
                  GROUP BY c.`id_category`
-                 ORDER BY cs.`position`'
+                 ORDER BY cs.`position`',
             );
 
             foreach (is_array($found) ? $found : [] as $row) {
@@ -1073,9 +1075,9 @@ class M4pMenuRender
                             (string) $row['link_rewrite'],
                             $idLang,
                             null,
-                            $idShop
+                            $idShop,
                         ),
-                        self::lead((string) ($row['lead'] ?? ''))
+                        self::lead((string) ($row['lead'] ?? '')),
                     );
                 }
             }
@@ -1096,7 +1098,7 @@ class M4pMenuRender
                  WHERE cp.`id_category` IN (' . implode(',', array_map('intval', array_keys($products))) . ')
                    AND ps.`active` = 1
                    AND ps.`visibility` IN ("both", "catalog")
-                 ORDER BY cp.`position`'
+                 ORDER BY cp.`position`',
             );
 
             foreach (is_array($found) ? $found : [] as $row) {
@@ -1111,9 +1113,9 @@ class M4pMenuRender
                             null,
                             null,
                             $idLang,
-                            $idShop
+                            $idShop,
                         ),
-                        self::lead((string) ($row['lead'] ?? ''))
+                        self::lead((string) ($row['lead'] ?? '')),
                     );
                 }
             }
@@ -1130,7 +1132,7 @@ class M4pMenuRender
                    ON cshop.`id_cms` = c.`id_cms` AND cshop.`id_shop` = ' . (int) $idShop . '
                  WHERE c.`id_cms_category` IN (' . implode(',', array_map('intval', array_keys($cmsCategories))) . ')
                    AND c.`active` = 1
-                 ORDER BY c.`position`'
+                 ORDER BY c.`position`',
             );
 
             foreach (is_array($found) ? $found : [] as $row) {
@@ -1140,7 +1142,7 @@ class M4pMenuRender
                         (int) $row['id_cms'],
                         (string) $row['meta_title'],
                         $link->getCMSLink((int) $row['id_cms'], (string) $row['link_rewrite'], null, $idLang),
-                        ''
+                        '',
                     );
                 }
             }
@@ -1248,7 +1250,7 @@ class M4pMenuRender
         $key = $table . '.' . $column;
         if (!isset($known[$key])) {
             $rows = Db::getInstance()->executeS(
-                'SHOW COLUMNS FROM `' . _DB_PREFIX_ . bqSQL($table) . '` LIKE "' . pSQL($column) . '"'
+                'SHOW COLUMNS FROM `' . _DB_PREFIX_ . bqSQL($table) . '` LIKE "' . pSQL($column) . '"',
             );
             $known[$key] = is_array($rows) && $rows !== [];
         }

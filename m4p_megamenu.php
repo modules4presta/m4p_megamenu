@@ -106,7 +106,7 @@ class M4p_MegaMenu extends Module implements WidgetInterface
         $this->description = $this->trans(
             'Builds the whole shop menu: entries from categories, CMS pages, brands, suppliers and links, with mega panels, a promo block and a mobile drawer.',
             [],
-            'Modules.M4pmegamenu.Admin'
+            'Modules.M4pmegamenu.Admin',
         );
     }
 
@@ -148,10 +148,12 @@ class M4p_MegaMenu extends Module implements WidgetInterface
         Configuration::deleteByName(self::CFG);
         Configuration::deleteByName(self::CFG_MODE);
 
-        foreach ([self::CFG_HOOK, self::CFG_OPEN_DELAY, self::CFG_CLOSE_DELAY,
+        foreach (
+            [self::CFG_HOOK, self::CFG_OPEN_DELAY, self::CFG_CLOSE_DELAY,
             self::CFG_TRIGGER, self::CFG_ANIM, self::CFG_ALIGN,
             M4pMenuRender::CFG_CATEGORY_LEAD, M4pMenuRender::CFG_PRODUCT_LEAD, self::CFG_STYLE,
-            M4pMenuRender::CFG_FEATURE_PACK, M4pMenuRender::CFG_FEATURE_UNIT] as $key) {
+            M4pMenuRender::CFG_FEATURE_PACK, M4pMenuRender::CFG_FEATURE_UNIT] as $key
+        ) {
             Configuration::deleteByName($key);
         }
 
@@ -198,7 +200,7 @@ class M4p_MegaMenu extends Module implements WidgetInterface
             return $this->displayWarning($this->trans(
                 'Pick a single shop in the multistore selector – the menu is configured per shop.',
                 [],
-                'Modules.M4pmegamenu.Admin'
+                'Modules.M4pmegamenu.Admin',
             ));
         }
 
@@ -436,7 +438,7 @@ class M4p_MegaMenu extends Module implements WidgetInterface
             return $this->displayWarning($this->trans(
                 'The menu tables are missing. Add them first with the button above.',
                 [],
-                'Modules.M4pmegamenu.Admin'
+                'Modules.M4pmegamenu.Admin',
             ));
         }
 
@@ -444,7 +446,7 @@ class M4p_MegaMenu extends Module implements WidgetInterface
             return $this->displayWarning($this->trans(
                 'Tick the confirmation box: these actions replace the menu of this shop.',
                 [],
-                'Modules.M4pmegamenu.Admin'
+                'Modules.M4pmegamenu.Admin',
             ));
         }
 
@@ -458,7 +460,7 @@ class M4p_MegaMenu extends Module implements WidgetInterface
                 return $this->displayWarning($this->trans(
                     'Switch the module to drawing the menu first, or the storefront would be left without one.',
                     [],
-                    'Modules.M4pmegamenu.Admin'
+                    'Modules.M4pmegamenu.Admin',
                 ));
             }
 
@@ -466,12 +468,12 @@ class M4p_MegaMenu extends Module implements WidgetInterface
                 ? $this->displayConfirmation($this->trans(
                     'ps_mainmenu no longer draws the menu. It stays installed, so putting it back is one click away.',
                     [],
-                    'Modules.M4pmegamenu.Admin'
+                    'Modules.M4pmegamenu.Admin',
                 ))
                 : $this->displayError($this->trans(
                     'ps_mainmenu could not be taken off its hooks.',
                     [],
-                    'Modules.M4pmegamenu.Admin'
+                    'Modules.M4pmegamenu.Admin',
                 ));
         }
 
@@ -479,14 +481,14 @@ class M4p_MegaMenu extends Module implements WidgetInterface
             $report = M4pMenuImport::run($idShop, true);
             $output = $this->displayConfirmation(sprintf(
                 $this->trans('Menu filled from ps_mainmenu: %d entries.', [], 'Modules.M4pmegamenu.Admin'),
-                count($report['created'])
+                count($report['created']),
             ));
 
             foreach ($report['skipped'] as $skipped) {
                 $output .= $this->displayWarning(sprintf(
                     $this->trans('Entry %s was left out (%s).', [], 'Modules.M4pmegamenu.Admin'),
                     $skipped['entry'],
-                    $skipped['reason']
+                    $skipped['reason'],
                 ));
             }
 
@@ -498,7 +500,7 @@ class M4p_MegaMenu extends Module implements WidgetInterface
             return $this->displayWarning($this->trans(
                 'There is no panel from the earlier version to move, so the menu was left as it is.',
                 [],
-                'Modules.M4pmegamenu.Admin'
+                'Modules.M4pmegamenu.Admin',
             ));
         }
 
@@ -508,12 +510,12 @@ class M4p_MegaMenu extends Module implements WidgetInterface
             $this->trans(
                 'Panels moved into the menu: %1$d entries, %2$d columns, %3$d links, %4$d promo blocks.',
                 [],
-                'Modules.M4pmegamenu.Admin'
+                'Modules.M4pmegamenu.Admin',
             ),
             $report['items'],
             $report['columns'],
             $report['links'],
-            $report['zones']
+            $report['zones'],
         ));
     }
 
@@ -534,14 +536,14 @@ class M4p_MegaMenu extends Module implements WidgetInterface
             return $this->displayConfirmation($this->trans(
                 'Tables, hooks and the back-office page are in place.',
                 [],
-                'Modules.M4pmegamenu.Admin'
+                'Modules.M4pmegamenu.Admin',
             ));
         }
 
         return $this->displayError($this->trans(
             'Part of the installation could not be completed. Check the shop logs.',
             [],
-            'Modules.M4pmegamenu.Admin'
+            'Modules.M4pmegamenu.Admin',
         ));
     }
 
@@ -566,7 +568,8 @@ class M4p_MegaMenu extends Module implements WidgetInterface
         Configuration::updateValue(M4pMenuRender::CFG_FEATURE_UNIT, max(0, (int) Tools::getValue('m4p_feature_unit')));
         Configuration::updateValue(self::CFG_CLOSE_DELAY, min(2000, max(0, (int) Tools::getValue('m4p_close_delay'))));
 
-        foreach ([
+        foreach (
+            [
             self::CFG_TRIGGER => [Tools::getValue('m4p_trigger'), self::TRIGGERS, 'hover'],
             self::CFG_ANIM => [Tools::getValue('m4p_anim'), self::ANIMATIONS, 'fade'],
             self::CFG_ALIGN => [Tools::getValue('m4p_align'), self::ALIGNMENTS, 'entry'],
@@ -581,7 +584,8 @@ class M4p_MegaMenu extends Module implements WidgetInterface
                 M4pMenuRender::PRODUCT_LEADS,
                 '',
             ],
-        ] as $key => $rule) {
+            ] as $key => $rule
+        ) {
             [$value, $allowed, $fallback] = $rule;
             Configuration::updateValue($key, in_array((string) $value, $allowed, true) ? (string) $value : $fallback);
         }
@@ -624,7 +628,7 @@ class M4p_MegaMenu extends Module implements WidgetInterface
             'product_lead' => $this->setting(M4pMenuRender::CFG_PRODUCT_LEAD, M4pMenuRender::PRODUCT_LEADS, ''),
             'items' => $schema
                 ? (int) Db::getInstance()->getValue(
-                    'SELECT COUNT(*) FROM `' . _DB_PREFIX_ . 'm4p_menu_item` WHERE `id_shop` = ' . $idShop
+                    'SELECT COUNT(*) FROM `' . _DB_PREFIX_ . 'm4p_menu_item` WHERE `id_shop` = ' . $idShop,
                 )
                 : 0,
             'mainmenu' => M4pMenuImport::isAvailable(),
@@ -684,7 +688,7 @@ class M4p_MegaMenu extends Module implements WidgetInterface
             'menu' => M4pMenuRender::cached(
                 (int) $this->context->shop->id,
                 (int) $this->context->language->id,
-                $this->customerGroups()
+                $this->customerGroups(),
             ),
         ];
     }
@@ -718,7 +722,7 @@ class M4p_MegaMenu extends Module implements WidgetInterface
         $menu = M4pMenuRender::cached(
             (int) $this->context->shop->id,
             (int) $this->context->language->id,
-            $this->customerGroups()
+            $this->customerGroups(),
         );
 
         if ($menu === []) {
@@ -793,7 +797,7 @@ class M4p_MegaMenu extends Module implements WidgetInterface
         $menu = M4pMenuRender::cached(
             (int) $this->context->shop->id,
             (int) $this->context->language->id,
-            $this->customerGroups()
+            $this->customerGroups(),
         );
 
         if ($menu === []) {
@@ -834,7 +838,7 @@ class M4p_MegaMenu extends Module implements WidgetInterface
 
         $product['price'] = Tools::getContextLocale($this->context)->formatPrice(
             (float) $amount,
-            $this->context->currency->iso_code
+            $this->context->currency->iso_code,
         );
         $product['tax_excluded'] = $taxExcluded;
         $product['can_add'] = !empty($product['available_for_order'])
@@ -895,12 +899,12 @@ class M4p_MegaMenu extends Module implements WidgetInterface
             $this->context->controller->registerStylesheet(
                 'm4p-menu-row',
                 'modules/' . $this->name . '/views/css/row.css',
-                ['media' => 'all', 'priority' => 100, 'version' => (string) @filemtime(__DIR__ . '/views/css/row.css')]
+                ['media' => 'all', 'priority' => 100, 'version' => (string) @filemtime(__DIR__ . '/views/css/row.css')],
             );
             $this->context->controller->registerJavascript(
                 'm4p-menu-row',
                 'modules/' . $this->name . '/views/js/row.js',
-                ['position' => 'head', 'priority' => 100, 'attribute' => 'defer', 'version' => (string) @filemtime(__DIR__ . '/views/js/row.js')]
+                ['position' => 'head', 'priority' => 100, 'attribute' => 'defer', 'version' => (string) @filemtime(__DIR__ . '/views/js/row.js')],
             );
 
             return;
@@ -910,7 +914,7 @@ class M4p_MegaMenu extends Module implements WidgetInterface
             $this->context->controller->registerStylesheet(
                 'm4p-menu',
                 'modules/' . $this->name . '/views/css/menu.css',
-                ['media' => 'all', 'priority' => 100]
+                ['media' => 'all', 'priority' => 100],
             );
             // Head with defer, not bottom: a theme that renders only
             // $javascript.head drops a script registered at the bottom without
@@ -918,7 +922,7 @@ class M4p_MegaMenu extends Module implements WidgetInterface
             $this->context->controller->registerJavascript(
                 'm4p-menu',
                 'modules/' . $this->name . '/views/js/menu.js',
-                ['position' => 'head', 'priority' => 100, 'attribute' => 'defer']
+                ['position' => 'head', 'priority' => 100, 'attribute' => 'defer'],
             );
 
             return;
@@ -930,7 +934,7 @@ class M4p_MegaMenu extends Module implements WidgetInterface
             'M4P_MENU' => M4pMenuRender::cached(
                 (int) $this->context->shop->id,
                 (int) $this->context->language->id,
-                $this->customerGroups()
+                $this->customerGroups(),
             ),
         ]);
     }

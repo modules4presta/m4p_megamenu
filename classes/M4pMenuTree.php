@@ -122,8 +122,10 @@ class M4pMenuTree
             $source = M4pMenuItem::SOURCE_MANUAL;
         }
 
-        if ($source === M4pMenuItem::SOURCE_CHILDREN
-            && !in_array($type, [M4pMenuItem::TYPE_CATEGORY, M4pMenuItem::TYPE_CMS_CATEGORY], true)) {
+        if (
+            $source === M4pMenuItem::SOURCE_CHILDREN
+            && !in_array($type, [M4pMenuItem::TYPE_CATEGORY, M4pMenuItem::TYPE_CMS_CATEGORY], true)
+        ) {
             $source = M4pMenuItem::SOURCE_MANUAL;
         }
 
@@ -253,7 +255,7 @@ class M4pMenuTree
                     'position' => $row['position'],
                     'date_upd' => date('Y-m-d H:i:s'),
                 ],
-                'id_m4p_menu_item = ' . $row['id'] . ' AND id_shop = ' . $idShop
+                'id_m4p_menu_item = ' . $row['id'] . ' AND id_shop = ' . $idShop,
             );
 
             if (!$written) {
@@ -447,7 +449,7 @@ class M4pMenuTree
                 AND pl.`id_shop` = ' . (int) $idShop . '
              WHERE pl.`name` LIKE "' . $like . '" OR p.`reference` LIKE "' . $like . '"'
              . (ctype_digit($phrase) ? ' OR p.`id_product` = ' . (int) $phrase : '') . '
-             ORDER BY pl.`name` LIMIT 20'
+             ORDER BY pl.`name` LIMIT 20',
         );
 
         $out = [];
@@ -476,7 +478,7 @@ class M4pMenuTree
                  JOIN `' . _DB_PREFIX_ . 'cms_lang` cl
                    ON cl.`id_cms` = c.`id_cms` AND cl.`id_lang` = ' . (int) $idLang . '
                       AND cl.`id_shop` = ' . (int) $idShop . '
-                 ORDER BY cl.`meta_title`'
+                 ORDER BY cl.`meta_title`',
             ),
             M4pMenuItem::TYPE_CMS_CATEGORY => self::rowsToChoices(
                 'SELECT c.`id_cms_category` AS id, cl.`name` AS name
@@ -484,13 +486,13 @@ class M4pMenuTree
                  JOIN `' . _DB_PREFIX_ . 'cms_category_lang` cl
                    ON cl.`id_cms_category` = c.`id_cms_category` AND cl.`id_lang` = ' . (int) $idLang . '
                       AND cl.`id_shop` = ' . (int) $idShop . '
-                 WHERE c.`id_cms_category` > 1 ORDER BY cl.`name`'
+                 WHERE c.`id_cms_category` > 1 ORDER BY cl.`name`',
             ),
             M4pMenuItem::TYPE_MANUFACTURER => self::rowsToChoices(
-                'SELECT `id_manufacturer` AS id, `name` FROM `' . _DB_PREFIX_ . 'manufacturer` ORDER BY `name`'
+                'SELECT `id_manufacturer` AS id, `name` FROM `' . _DB_PREFIX_ . 'manufacturer` ORDER BY `name`',
             ),
             M4pMenuItem::TYPE_SUPPLIER => self::rowsToChoices(
-                'SELECT `id_supplier` AS id, `name` FROM `' . _DB_PREFIX_ . 'supplier` ORDER BY `name`'
+                'SELECT `id_supplier` AS id, `name` FROM `' . _DB_PREFIX_ . 'supplier` ORDER BY `name`',
             ),
         ];
     }
@@ -559,7 +561,7 @@ class M4pMenuTree
              JOIN `' . _DB_PREFIX_ . 'category_shop` cs
                ON cs.`id_category` = c.`id_category` AND cs.`id_shop` = ' . (int) $idShop . '
              WHERE c.`id_category` > 1
-             ORDER BY c.`nleft`'
+             ORDER BY c.`nleft`',
         );
 
         $out = [];
@@ -604,7 +606,7 @@ class M4pMenuTree
             ++$depth;
             $id = (int) Db::getInstance()->getValue(
                 'SELECT `id_parent` FROM `' . _DB_PREFIX_ . 'm4p_menu_item`
-                 WHERE `id_m4p_menu_item` = ' . (int) $id
+                 WHERE `id_m4p_menu_item` = ' . (int) $id,
             );
         }
 
@@ -743,7 +745,7 @@ class M4pMenuTree
             $out[$idLang] = Tools::substr(
                 M4pMenuItem::sanitizeUrl((string) ($values[$idLang] ?? '')),
                 0,
-                500
+                500,
             );
         }
 
