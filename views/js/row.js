@@ -22,6 +22,42 @@
 
   var EASE_OUT = 'cubic-bezier(.16, 1, .3, 1)';
   var EASE_IN = 'cubic-bezier(.4, 0, 1, 1)';
+
+  /* The panel motion comes from custom properties on the row (row.css holds the defaults, a theme may set its own):
+     --m4p-mm-duration and --m4p-mm-ease open the panel, --m4p-mm-duration-out and --m4p-mm-ease-out close it, and
+     --m4p-mm-shift above 0 slides it in from above by that distance instead of unrolling it. */
+  function motion(nav) {
+    var style = window.getComputedStyle(nav);
+    function read(name) {
+      return style.getPropertyValue(name).trim();
+    }
+    function ms(name, fallback) {
+      var value = read(name);
+      var number = parseFloat(value);
+      if (isNaN(number)) {
+        return fallback;
+      }
+
+      return /ms$/.test(value) ? number : number * 1000;
+    }
+
+    return {
+      duration: ms('--m4p-mm-duration', 280),
+      durationOut: ms('--m4p-mm-duration-out', 200),
+      ease: read('--m4p-mm-ease') || EASE_OUT,
+      easeOut: read('--m4p-mm-ease-out') || EASE_IN,
+      shift: parseFloat(read('--m4p-mm-shift')) || 0
+    };
+  }
+
+  function shellFrames(shift, open) {
+    var hidden = shift > 0
+      ? { opacity: 0, transform: 'translateY(' + (-shift) + 'px)' }
+      : { opacity: 0, clipPath: 'inset(0 0 100% 0)' };
+    var shown = shift > 0 ? { opacity: 1, transform: 'none' } : { opacity: 1, clipPath: 'inset(0 0 0 0)' };
+
+    return open ? [hidden, shown] : [shown, hidden];
+  }
   var SWITCH_DELAY = 40;
 
   if (document.readyState === 'loading') {
@@ -166,11 +202,10 @@
       shell.getBoundingClientRect();
       shell.classList.remove('is-snap');
       if (shell.animate) {
+        var open = motion(nav);
         shell.animate(
-          reduce
-            ? [{ opacity: 0 }, { opacity: 1 }]
-            : [{ opacity: 0, clipPath: 'inset(0 0 100% 0)' }, { opacity: 1, clipPath: 'inset(0 0 0 0)' }],
-          { duration: reduce ? 120 : 280, easing: EASE_OUT }
+          reduce ? [{ opacity: 0 }, { opacity: 1 }] : shellFrames(open.shift, true),
+          { duration: reduce ? 120 : open.duration, easing: open.ease }
         );
       }
 
@@ -199,11 +234,10 @@
 
         return;
       }
+      var close = motion(nav);
       shellAnim = shell.animate(
-        reduce
-          ? [{ opacity: 1 }, { opacity: 0 }]
-          : [{ opacity: 1, clipPath: 'inset(0 0 0 0)' }, { opacity: 0, clipPath: 'inset(0 0 100% 0)' }],
-        { duration: reduce ? 100 : 200, easing: EASE_IN, fill: 'forwards' }
+        reduce ? [{ opacity: 1 }, { opacity: 0 }] : shellFrames(close.shift, false),
+        { duration: reduce ? 100 : close.durationOut, easing: close.easeOut, fill: 'forwards' }
       );
       shellAnim.onfinish = function () {
         shellAnim.cancel();
@@ -271,7 +305,8 @@
       if (scrimAnim) {
         scrimAnim.cancel();
       }
-      scrimAnim = scrim.animate([{ opacity: 1 }, { opacity: 0 }], { duration: reduce ? 100 : 200, easing: EASE_IN, fill: 'forwards' });
+      var fade = motion(nav);
+      scrimAnim = scrim.animate([{ opacity: 1 }, { opacity: 0 }], { duration: reduce ? 100 : fade.durationOut, easing: fade.easeOut, fill: 'forwards' });
       scrimAnim.onfinish = function () {
         scrim.hidden = true;
         scrimAnim.cancel();
