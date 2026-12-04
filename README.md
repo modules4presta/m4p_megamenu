@@ -153,6 +153,17 @@ module's, on the same classes (`m4p-cats`, `m4p-mega`, `m4p-mp`, `dw-*`). A them
 (class `cats-open`) and closes everything on the `m4p:header-mode` event. The add-to-cart button is
 the shop's own `data-button-action="add-to-cart"`, so the cart refreshes as it does on a product list.
 
+The motion of the panel is set by custom properties on `.m4p-cats`; `row.css` holds the defaults and a theme
+overrides them in its own stylesheet:
+
+| Property | Default | Effect |
+|---|---|---|
+| `--m4p-mm-duration` / `--m4p-mm-ease` | `280ms` / `cubic-bezier(.16, 1, .3, 1)` | opening |
+| `--m4p-mm-duration-out` / `--m4p-mm-ease-out` | `200ms` / `cubic-bezier(.4, 0, 1, 1)` | closing |
+| `--m4p-mm-shift` | `0px` | above 0 the panel slides in from above by that distance instead of unrolling |
+
+With reduced motion the panel only fades.
+
 For the phone drawer the theme places `{widget name='m4p_megamenu' m4p_variant='drawer'}` (the list of
 categories with their photos and the links) and `m4p_variant='drawer-levels'` (one level per
 category, opened by `[data-dl]`). Switching levels belongs to the theme's drawer.

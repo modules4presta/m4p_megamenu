@@ -2,7 +2,7 @@
 <module>
   <name>m4p_megamenu</name>
   <displayName><![CDATA[M4P Menu and mega menu]]></displayName>
-  <version><![CDATA[2.2.1]]></version>
+  <version><![CDATA[2.3.0]]></version>
   <description><![CDATA[Builds the whole shop menu: entries from categories, CMS pages, brands, suppliers and links, with mega panels, a promo block and a mobile drawer.]]></description>
   <author><![CDATA[Modules4Presta]]></author>
   <tab><![CDATA[front_office_features]]></tab>

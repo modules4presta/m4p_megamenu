@@ -4,6 +4,15 @@ All notable changes to this module are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the module uses
 [semantic versioning](https://semver.org/).
 
+## [2.3.0] - 2026-12-04
+
+### Added
+
+- The motion of the category row panel is set by custom properties on the row: `--m4p-mm-duration`,
+  `--m4p-mm-ease` (opening), `--m4p-mm-duration-out`, `--m4p-mm-ease-out` (closing) and `--m4p-mm-shift` (above 0
+  the panel slides in from above by that distance instead of unrolling). `row.css` holds the defaults, so a theme
+  can give the panel the motion of its own popovers. With reduced motion the panel only fades.
+
 ## [2.2.1] - 2026-11-27
 
 ### Changed
