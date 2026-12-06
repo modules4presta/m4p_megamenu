@@ -94,7 +94,7 @@ class M4p_MegaMenu extends Module implements WidgetInterface
     {
         $this->name = 'm4p_megamenu';
         $this->tab = 'front_office_features';
-        $this->version = '2.3.0';
+        $this->version = '2.3.1';
         $this->author = 'Modules4Presta';
         $this->need_instance = 0;
         $this->ps_versions_compliancy = ['min' => '1.7.6.0', 'max' => _PS_VERSION_];
