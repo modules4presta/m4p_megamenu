@@ -26,6 +26,10 @@
         <source>Sections</source>
         <target>Sections</target>
       </trans-unit>
+      <trans-unit id="453d11d297e3318a9112039e9a41ef3d">
+        <source>See all</source>
+        <target>See all</target>
+      </trans-unit>
       <trans-unit id="af1b98adf7f686b84cd0b443e022b7a0">
         <source>Categories</source>
         <target>Categories</target>

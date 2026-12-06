@@ -4,6 +4,14 @@ All notable changes to this module are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the module uses
 [semantic versioning](https://semver.org/).
 
+## [2.3.1] - 2026-12-06
+
+### Fixed
+
+- The Polish and English catalogues carry "See all", the label themes give the column link in the tabs layout of
+  the category panel.
+- The Polish and English catalogues carry the message shown when there is no panel from an earlier version to move.
+
 ## [2.3.0] - 2026-12-04
 
 ### Added
