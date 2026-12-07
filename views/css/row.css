@@ -87,7 +87,14 @@
   list-style: none;
   overflow-x: auto;
   scrollbar-width: none;
+  mask-image: linear-gradient(90deg, transparent, #000 var(--m4p-row-fade-start, 0px), #000 calc(100% - var(--m4p-row-fade-end, 0px)), transparent);
 }
+
+.m4p-cats__item,
+.m4p-cats__hot { flex: none; }
+
+.m4p-cats__list.is-faded-start { --m4p-row-fade-start: 32px; }
+.m4p-cats__list.is-faded-end { --m4p-row-fade-end: 32px; }
 
 .m4p-cats__tab,
 .m4p-cats__hot a {
@@ -156,7 +163,17 @@
 
 .m4p-mshell.is-snap { transition: none; }
 
-.m4p-mega { position: absolute; top: 0; left: 0; right: 0; }
+.m4p-mega {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  max-height: var(--m4p-mm-max, none);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--m4p-row-border) transparent;
+}
 
 .m4p-mega__in {
   display: grid;
