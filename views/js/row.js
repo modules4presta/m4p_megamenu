@@ -94,6 +94,7 @@
     var shell = nav.querySelector('.m4p-mshell');
     var ind = nav.querySelector('.m4p-cats__ind');
     var scrim = nav.querySelector('.m4p-cats__scrim');
+    var list = nav.querySelector('.m4p-cats__list');
     var header = nav.closest('.hd');
     var toggles = header ? Array.prototype.slice.call(header.querySelectorAll('[data-m4p-cats-toggle]')) : [];
     var current = null;
@@ -149,7 +150,21 @@
       ind.classList.remove('is-on');
     }
 
+    /* The panel never reaches past the bottom of the window: what does not fit scrolls inside the panel. */
+    function fit() {
+      var room = Math.floor(window.innerHeight - nav.getBoundingClientRect().bottom - 16);
+      shell.style.setProperty('--m4p-mm-max', Math.max(160, room) + 'px');
+    }
+
+    /* A row wider than the window scrolls sideways; the side with more tabs behind it fades. */
+    function edges() {
+      var max = list.scrollWidth - list.clientWidth;
+      list.classList.toggle('is-faded-start', list.scrollLeft > 1);
+      list.classList.toggle('is-faded-end', max > 1 && list.scrollLeft < max - 1);
+    }
+
     function swapPanels(from, to, dir) {
+      fit();
       var shift = reduce ? 0 : 24;
       panels().forEach(function (panel) {
         if (panel !== from && panel !== to) {
@@ -188,6 +203,7 @@
     }
 
     function openShell(panel) {
+      fit();
       if (shellAnim) {
         shellAnim.cancel();
         shellAnim = null;
@@ -403,6 +419,14 @@
         closeCat();
       }
     });
+
+    if (list) {
+      list.addEventListener('scroll', edges, { passive: true });
+      if ('ResizeObserver' in window) {
+        new ResizeObserver(edges).observe(list);
+      }
+      edges();
+    }
 
     document.addEventListener('keydown', function (event) {
       if (event.key !== 'Escape') {

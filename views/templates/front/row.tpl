@@ -39,7 +39,7 @@
     {foreach from=$m4p_menu item=entry}
       {if $entry.devices == 2 || !$entry.has_panel || !$entry.children}{continue}{/if}
       {assign var=m4p_side value=($entry.product || $entry.links)}
-      <div class="m4p-mega" id="m4p-mega-{$entry.id|intval}" role="region" aria-label="{$entry.label|escape:'html':'UTF-8'}" hidden>
+      <div class="m4p-mega" id="m4p-mega-{$entry.id|intval}" data-scroll-panel role="region" aria-label="{$entry.label|escape:'html':'UTF-8'}" hidden>
         <div class="m4p-mega__in{if !$m4p_side} m4p-mega__in--full{/if}">
           {if $entry.url}
             <div class="m4p-mega__h">

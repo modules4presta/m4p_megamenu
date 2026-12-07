@@ -4,6 +4,15 @@ All notable changes to this module are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the module uses
 [semantic versioning](https://semver.org/).
 
+## [2.4.0] - 2026-12-06
+
+### Changed
+
+- The category row panel ends above the bottom of the window: what does not fit scrolls inside the panel, without
+  scrolling the page, and the panel carries `data-scroll-panel` for a theme that fades scrolled edges.
+- Tabs of the category row keep their width; a row wider than the window scrolls sideways and the side with more
+  tabs behind it fades.
+
 ## [2.3.1] - 2026-12-06
 
 ### Fixed
