@@ -4,6 +4,13 @@ All notable changes to this module are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the module uses
 [semantic versioning](https://semver.org/).
 
+## [2.4.1] - 2026-12-09
+
+### Changed
+
+- The recommended product card in the category row panel keeps its height and stays in view while the category
+  columns scroll.
+
 ## [2.4.0] - 2026-12-06
 
 ### Changed

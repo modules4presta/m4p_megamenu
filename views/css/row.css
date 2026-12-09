@@ -233,6 +233,9 @@ a.m4p-mg__h:hover > span { color: var(--m4p-row-accent); text-decoration: underl
 
 .m4p-mp {
   grid-area: p;
+  position: sticky;
+  top: 24px;
+  align-self: start;
   display: grid;
   gap: 12px;
   align-content: start;
@@ -365,6 +368,8 @@ a.m4p-mg__h:hover > span { color: var(--m4p-row-accent); text-decoration: underl
     grid-template-rows: auto;
     gap: 16px;
   }
+
+  .m4p-mp { position: static; }
 
   .m4p-mega__groups { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 16px; }
 }
