@@ -76,6 +76,7 @@ the menu itself, so the module never fights the theme over a global variable.
 | Opens after / closes after | 0 to 2000 ms |
 | Animation | none, fade in, slide down |
 | Panel width | as wide as its contents, or across the menu |
+| Menu bar position | in line with the page content, or centred |
 
 Animations use `transform` and `opacity` only, and `prefers-reduced-motion` switches them off.
 While the pointer is inside an open panel the entries next to it do not take over, so moving
@@ -107,7 +108,8 @@ keys for its role and mount point, four for behaviour, and removes all of them w
 
 ## Installation
 
-1. Upload and install the module from **Modules → Module Manager**.
+1. Upload and install the module from **Modules → Module Manager**. A fresh install starts the
+   menu with the top-level categories of the shop, each with a panel of its subcategories.
 2. Open its configuration. If the shop runs `ps_mainmenu`, press **Fill the menu from
    ps_mainmenu**: its entries, including links, CMS pages, brands and suppliers, become the menu.
 3. Build the menu in **Design → Mega menu**: drag entries, pick types, add panels and columns.
@@ -198,6 +200,7 @@ collapsed and the text is cut to 160 characters on a word.
 | **Look of the menu** | a bar with a panel under each entry, or the category row |
 | **Pack and unit of the recommended product** | the product features shown next to the reference and after the price |
 | **Opening, delays, animation, panel width** | how a panel opens on the storefront |
+| **Menu bar position** | the entries of the bar start in line with the page content or stand in the centre |
 | **Subtitle of a category in a panel** | nothing, the description, the additional description or the meta description |
 | **Subtitle of a product in a panel** | nothing, the short description or the meta description |
 | **Fill the menu from ps_mainmenu** | replaces the menu of this shop with the entries of ps_mainmenu |

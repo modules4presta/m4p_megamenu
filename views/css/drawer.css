@@ -1,0 +1,126 @@
+/**
+ * m4p_megamenu
+ *
+ * @author    Modules4Presta <contact@modules4presta.io>
+ * @copyright 2026 Nice Code sp. z o.o. (Modules4Presta)
+ * @license   https://opensource.org/licenses/MIT MIT License
+ */
+
+/*
+ * The category part of a theme's phone drawer, in both looks of the menu.
+ * Colours, fonts and radii come from the theme's custom properties, with
+ * neutral fallbacks scoped to the drawer parts instead of :root.
+ */
+.dw-h,
+.dw-cats,
+.dw-hot,
+.dw-lv {
+  --m4p-row-bg: var(--bg, #fff);
+  --m4p-row-surface: var(--white, #fff);
+  --m4p-row-muted: var(--surface-muted, #f1f3f5);
+  --m4p-row-chip: var(--carousel-bg, #f1f3f5);
+  --m4p-row-border: var(--border-soft, #e6eaee);
+  --m4p-row-text: var(--text, #0e141b);
+  --m4p-row-text-2: var(--text-2, #5d6b78);
+  --m4p-row-text-4: var(--text-4, #2b3540);
+  --m4p-row-accent: var(--accent, #0b54d6);
+  --m4p-row-accent-dark: var(--accent-dark, #0942a8);
+  --m4p-row-accent-wash: var(--accent-wash, #e8effc);
+  --m4p-row-promo: var(--promo, #b42318);
+  --m4p-row-scrim-rgb: var(--scrim-rgb, 14 20 27);
+  --m4p-row-font: var(--font-body);
+  --m4p-row-font-display: var(--font-display);
+  --m4p-row-font-mono: var(--font-mono, ui-monospace, monospace);
+  --m4p-row-medium: var(--fw-medium, 500);
+  --m4p-row-semibold: var(--fw-semibold, 600);
+  --m4p-row-snug: var(--lh-snug, 1.3);
+  --m4p-row-r-xs: var(--r-xs, 2px);
+  --m4p-row-r-sm: var(--r-sm, 4px);
+  --m4p-row-r-md: var(--r-md, 6px);
+  --m4p-row-r-card: var(--r-card, 4px);
+  --m4p-row-control-h: var(--control-h-sm, 40px);
+  --m4p-row-ease: var(--ease-reveal, cubic-bezier(0.16, 1, 0.3, 1));
+  --m4p-row-reveal: var(--duration-reveal, 0.34s);
+  --m4p-row-fade: var(--duration, 0.2s);
+}
+
+/* A theme's phone drawer: category list, levels and links; the drawer itself and switching levels are the theme's. */
+.dw-h { margin: 0; padding-top: 4px; color: var(--m4p-row-text); font-weight: var(--m4p-row-semibold); font-size: 15px; font-family: var(--m4p-row-font-display); line-height: normal; }
+
+.dw-cats,
+.dw-rows,
+.dw-hot { margin: 0; padding: 0; list-style: none; }
+
+.dw-cats,
+.dw-rows { display: grid; }
+
+.dw-cats :is(button, a),
+.dw-rows a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 6px 0;
+  border: 0;
+  border-bottom: 1px solid var(--m4p-row-border);
+  background: none;
+  color: var(--m4p-row-text);
+  font-weight: var(--m4p-row-medium);
+  font-size: 15px;
+  font-family: var(--m4p-row-font);
+  line-height: normal;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.dw-cats li:last-child :is(button, a),
+.dw-rows li:last-child a { border-bottom: 0; }
+.dw-cats picture { display: contents; }
+.dw-cats picture source { display: none; }
+.dw-cats img { flex: none; width: 40px; height: 40px; border-radius: var(--m4p-row-r-md); object-fit: cover; }
+.dw-cats span { flex: 1; }
+.dw-cats svg { flex: none; color: var(--m4p-row-text-2); }
+.dw-rows small { margin-left: auto; color: var(--m4p-row-text-2); font-size: 13px; font-variant-numeric: tabular-nums; }
+.dw-rows .all a { color: var(--m4p-row-accent); font-weight: var(--m4p-row-semibold); }
+
+.dw-back {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--m4p-row-control-h);
+  padding: 0 10px 0 4px;
+  border: 0;
+  border-radius: var(--m4p-row-r-sm);
+  background: none;
+  color: var(--m4p-row-accent);
+  font-weight: var(--m4p-row-semibold);
+  font-size: 14px;
+  font-family: var(--m4p-row-font);
+  line-height: normal;
+  cursor: pointer;
+}
+
+.dw-back:hover { background: var(--m4p-row-accent-wash); }
+.dw-t { margin: 0; color: var(--m4p-row-text); font-weight: var(--m4p-row-semibold); font-size: 20px; font-family: var(--m4p-row-font-display); line-height: normal; }
+
+.dw-hot { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+
+.dw-hot a {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: var(--m4p-row-r-md);
+  background: var(--m4p-row-chip);
+  color: var(--m4p-row-promo);
+  font-size: 14px;
+  font-weight: var(--m4p-row-semibold);
+  text-decoration: none;
+}
+
+.dw-hot li + li a { color: var(--m4p-row-accent); }
+.dw-hot svg { flex: none; width: 18px; height: 18px; }
