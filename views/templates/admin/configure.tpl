@@ -137,6 +137,14 @@
     </div>
 
     <div class="form-group">
+      <label>{l s='Menu bar position' d='Modules.M4pmegamenu.Admin'}</label>
+      <select class="form-control fixed-width-xxl" name="m4p_bar_position">
+        <option value="content"{if $m4p_mm_status.bar_position == 'content'} selected{/if}>{l s='In line with the page content' d='Modules.M4pmegamenu.Admin'}</option>
+        <option value="center"{if $m4p_mm_status.bar_position == 'center'} selected{/if}>{l s='Centred' d='Modules.M4pmegamenu.Admin'}</option>
+      </select>
+    </div>
+
+    <div class="form-group">
       <label>{l s='Subtitle of a category in a panel' d='Modules.M4pmegamenu.Admin'}</label>
       <select class="form-control fixed-width-xxl" name="m4p_cat_lead">
         <option value=""{if $m4p_mm_status.cat_lead == ''} selected{/if}>{l s='Only what the menu editor holds' d='Modules.M4pmegamenu.Admin'}</option>

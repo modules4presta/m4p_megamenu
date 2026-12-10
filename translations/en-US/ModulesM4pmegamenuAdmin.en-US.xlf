@@ -82,6 +82,10 @@
         <source>Button text</source>
         <target>Button text</target>
       </trans-unit>
+      <trans-unit id="398124682999fe955755feb5cfccf031">
+        <source>Centred</source>
+        <target>Centred</target>
+      </trans-unit>
       <trans-unit id="ac37b115bc4e914c9ab63bd4a1c1746a">
         <source>CMS category</source>
         <target>CMS category</target>
@@ -194,6 +198,10 @@
         <source>Image address</source>
         <target>Image address</target>
       </trans-unit>
+      <trans-unit id="4107d62eb4dc285bf421ef1f166a039a">
+        <source>In line with the page content</source>
+        <target>In line with the page content</target>
+      </trans-unit>
       <trans-unit id="98dd43dfae05b11befe1f140e0ec787a">
         <source>Installed</source>
         <target>Installed</target>
@@ -225,6 +233,10 @@
       <trans-unit id="e33239bec2e4a45d02ced12d058c4be1">
         <source>M4P Menu and mega menu</source>
         <target>M4P Menu and mega menu</target>
+      </trans-unit>
+      <trans-unit id="4b3ed81118a9af790fbdb1db155ad185">
+        <source>Menu bar position</source>
+        <target>Menu bar position</target>
       </trans-unit>
       <trans-unit id="915a3155b8821e0bb30a29dea0e95b7a">
         <source>Menu filled from ps_mainmenu: %d entries.</source>

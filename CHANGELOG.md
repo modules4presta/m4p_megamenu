@@ -4,6 +4,31 @@ All notable changes to this module are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the module uses
 [semantic versioning](https://semver.org/).
 
+## [2.5.0] - 2026-12-10
+
+### Added
+
+- **Menu bar position**: the entries of the menu bar start in line with the page content or stand in the centre.
+- A fresh install starts the menu with up to 7 top-level categories of the shop, each with a panel of its
+  subcategories; a shop that already has menu entries keeps them.
+
+### Changed
+
+- The menu bar lines up with the page container of a theme that sets `--container` and `--gutter`, takes the
+  theme's background, and underlines the entry of the current page. The open entry is underlined by one line that
+  slides between the entries, as in the row look.
+- Panels and dropdowns of the menu bar use the theme's medium radius and shadow and open a few pixels under the
+  bar.
+- The category part of a theme's phone drawer is drawn in both looks of the menu; its styles moved to
+  `views/css/drawer.css`.
+- Installing the module keeps a look of the menu set before the install, e.g. by a theme.
+
+### Fixed
+
+- The menu button of the bar below 992 px looks like the entries of the bar instead of a bordered box.
+- The lists of the menu drawer keep their side padding in a theme that resets lists in its header, and a link
+  with an icon starts at the left edge.
+
 ## [2.4.1] - 2026-12-09
 
 ### Changed

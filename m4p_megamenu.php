@@ -81,6 +81,10 @@ class M4p_MegaMenu extends Module implements WidgetInterface
 
     public const ALIGNMENTS = ['entry', 'full'];
 
+    /** Where the entries of the menu bar start: with the page content, or centred. */
+    public const CFG_BAR_POSITION = 'M4P_MEGAMENU_BAR_POSITION';
+    public const BAR_POSITIONS = ['content', 'center'];
+
     /** How the module draws the menu: a bar with dropdown panels, or a category row with one full-width panel. */
     public const CFG_STYLE = 'M4P_MEGAMENU_STYLE';
     public const STYLE_BAR = 'bar';
@@ -94,7 +98,7 @@ class M4p_MegaMenu extends Module implements WidgetInterface
     {
         $this->name = 'm4p_megamenu';
         $this->tab = 'front_office_features';
-        $this->version = '2.4.1';
+        $this->version = '2.5.0';
         $this->author = 'Modules4Presta';
         $this->need_instance = 0;
         $this->ps_versions_compliancy = ['min' => '1.7.6.0', 'max' => _PS_VERSION_];
@@ -130,11 +134,21 @@ class M4p_MegaMenu extends Module implements WidgetInterface
         Configuration::updateGlobalValue(self::CFG_TRIGGER, 'hover');
         Configuration::updateGlobalValue(self::CFG_ANIM, 'fade');
         Configuration::updateGlobalValue(self::CFG_ALIGN, 'entry');
+        Configuration::updateGlobalValue(self::CFG_BAR_POSITION, 'content');
         Configuration::updateGlobalValue(M4pMenuRender::CFG_CATEGORY_LEAD, '');
         Configuration::updateGlobalValue(M4pMenuRender::CFG_PRODUCT_LEAD, '');
-        Configuration::updateGlobalValue(self::CFG_STYLE, self::STYLE_BAR);
+        // A theme installing the module sets its look before the module is
+        // installed (theme.yml configuration), so that choice stays.
+        if (!in_array(Configuration::get(self::CFG_STYLE), self::STYLES, true)) {
+            Configuration::updateGlobalValue(self::CFG_STYLE, self::STYLE_BAR);
+        }
         Configuration::updateGlobalValue(M4pMenuRender::CFG_FEATURE_PACK, 0);
         Configuration::updateGlobalValue(M4pMenuRender::CFG_FEATURE_UNIT, 0);
+
+        require_once __DIR__ . '/classes/M4pMenuSeed.php';
+        foreach (Shop::getShops(false, null, true) as $idShop) {
+            M4pMenuSeed::run((int) $idShop);
+        }
 
         return true;
     }
@@ -150,7 +164,7 @@ class M4p_MegaMenu extends Module implements WidgetInterface
 
         foreach (
             [self::CFG_HOOK, self::CFG_OPEN_DELAY, self::CFG_CLOSE_DELAY,
-            self::CFG_TRIGGER, self::CFG_ANIM, self::CFG_ALIGN,
+            self::CFG_TRIGGER, self::CFG_ANIM, self::CFG_ALIGN, self::CFG_BAR_POSITION,
             M4pMenuRender::CFG_CATEGORY_LEAD, M4pMenuRender::CFG_PRODUCT_LEAD, self::CFG_STYLE,
             M4pMenuRender::CFG_FEATURE_PACK, M4pMenuRender::CFG_FEATURE_UNIT] as $key
         ) {
@@ -573,6 +587,7 @@ class M4p_MegaMenu extends Module implements WidgetInterface
             self::CFG_TRIGGER => [Tools::getValue('m4p_trigger'), self::TRIGGERS, 'hover'],
             self::CFG_ANIM => [Tools::getValue('m4p_anim'), self::ANIMATIONS, 'fade'],
             self::CFG_ALIGN => [Tools::getValue('m4p_align'), self::ALIGNMENTS, 'entry'],
+            self::CFG_BAR_POSITION => [Tools::getValue('m4p_bar_position'), self::BAR_POSITIONS, 'content'],
             self::CFG_STYLE => [Tools::getValue('m4p_style'), self::STYLES, self::STYLE_BAR],
             M4pMenuRender::CFG_CATEGORY_LEAD => [
                 Tools::getValue('m4p_cat_lead'),
@@ -620,6 +635,7 @@ class M4p_MegaMenu extends Module implements WidgetInterface
             'trigger' => $this->setting(self::CFG_TRIGGER, self::TRIGGERS, 'hover'),
             'anim' => $this->setting(self::CFG_ANIM, self::ANIMATIONS, 'fade'),
             'align' => $this->setting(self::CFG_ALIGN, self::ALIGNMENTS, 'entry'),
+            'bar_position' => $this->setting(self::CFG_BAR_POSITION, self::BAR_POSITIONS, 'content'),
             'style' => $this->style(),
             'feature_pack' => (int) Configuration::get(M4pMenuRender::CFG_FEATURE_PACK),
             'feature_unit' => (int) Configuration::get(M4pMenuRender::CFG_FEATURE_UNIT),
@@ -742,6 +758,7 @@ class M4p_MegaMenu extends Module implements WidgetInterface
             'm4p_trigger' => $this->setting(self::CFG_TRIGGER, self::TRIGGERS, 'hover'),
             'm4p_anim' => $this->setting(self::CFG_ANIM, self::ANIMATIONS, 'fade'),
             'm4p_align' => $this->setting(self::CFG_ALIGN, self::ALIGNMENTS, 'entry'),
+            'm4p_bar_position' => $this->setting(self::CFG_BAR_POSITION, self::BAR_POSITIONS, 'content'),
         ]);
 
         self::$drawn = true;
@@ -780,9 +797,10 @@ class M4p_MegaMenu extends Module implements WidgetInterface
     }
 
     /**
-     * The phone drawer part of the category row: the list of categories with
-     * their photos and the links without a panel ('drawer'), or the level of
-     * each category with its subcategories ('drawer-levels').
+     * The phone drawer part of a theme, in both looks of the menu: the list
+     * of categories with their photos and the links without a panel
+     * ('drawer'), or the level of each category with its subcategories
+     * ('drawer-levels').
      *
      * @param string $variant
      *
@@ -790,7 +808,7 @@ class M4p_MegaMenu extends Module implements WidgetInterface
      */
     private function renderDrawerPart(string $variant): string
     {
-        if (Configuration::get(self::CFG_MODE) !== self::MODE_MENU || $this->style() !== self::STYLE_ROW) {
+        if (Configuration::get(self::CFG_MODE) !== self::MODE_MENU) {
             return '';
         }
 
@@ -895,6 +913,14 @@ class M4p_MegaMenu extends Module implements WidgetInterface
 
     public function hookActionFrontControllerSetMedia(): void
     {
+        if (Configuration::get(self::CFG_MODE) === self::MODE_MENU) {
+            $this->context->controller->registerStylesheet(
+                'm4p-menu-drawer',
+                'modules/' . $this->name . '/views/css/drawer.css',
+                ['media' => 'all', 'priority' => 100, 'version' => (string) @filemtime(__DIR__ . '/views/css/drawer.css')],
+            );
+        }
+
         if (Configuration::get(self::CFG_MODE) === self::MODE_MENU && $this->style() === self::STYLE_ROW) {
             $this->context->controller->registerStylesheet(
                 'm4p-menu-row',

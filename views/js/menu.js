@@ -36,6 +36,7 @@
     var trigger = root.getAttribute('data-trigger') || 'hover';
     var drawer = root.querySelector('.m4p-menu__drawer');
     var burger = root.querySelector('.m4p-menu__burger');
+    var ind = root.querySelector('.m4p-menu__ind');
     var open = null;
     var openTimer = null;
     var closeTimer = null;
@@ -375,7 +376,41 @@
       void drop.offsetHeight;
       drop.setAttribute('data-state', 'open');
       mark(entry, true);
+      moveIndicator(entry);
       open = entry;
+    }
+
+    // A first open grows the line from the middle of the entry; later opens slide it from the previous entry.
+    function moveIndicator(entry) {
+      if (!ind) {
+        return;
+      }
+      var box = ind.parentNode.getBoundingClientRect();
+      var rect = entry.getBoundingClientRect();
+      var y = (rect.bottom - box.top - ind.offsetHeight) + 'px';
+      if (!ind.classList.contains('is-on')) {
+        ind.classList.add('is-snap');
+        ind.style.setProperty('--ix', (rect.left - box.left + rect.width / 2) + 'px');
+        ind.style.setProperty('--iy', y);
+        ind.style.setProperty('--iw', '0');
+        void ind.offsetWidth;
+        ind.classList.remove('is-snap');
+      }
+      ind.style.setProperty('--ix', (rect.left - box.left) + 'px');
+      ind.style.setProperty('--iy', y);
+      ind.style.setProperty('--iw', String(rect.width));
+      ind.classList.add('is-on');
+    }
+
+    function retractIndicator() {
+      if (!ind || !ind.classList.contains('is-on')) {
+        return;
+      }
+      var x = parseFloat(ind.style.getPropertyValue('--ix')) || 0;
+      var width = parseFloat(ind.style.getPropertyValue('--iw')) || 0;
+      ind.style.setProperty('--ix', (x + width / 2) + 'px');
+      ind.style.setProperty('--iw', '0');
+      ind.classList.remove('is-on');
     }
 
     function hide(entry) {
@@ -436,6 +471,7 @@
       if (open) {
         hide(open);
         open = null;
+        retractIndicator();
       }
     }
 

@@ -18,12 +18,22 @@
   --m4p-text: var(--text, #0e141b);
   --m4p-text-2: var(--text-2, #5d6b78);
   --m4p-accent: var(--accent, #0b54d6);
-  --m4p-radius: var(--r-lg, 10px);
-  --m4p-shadow: var(--shadow-lg, 0 24px 48px rgba(14, 20, 27, 0.18));
-  --m4p-gap: 8px;
+  --m4p-radius: var(--r-md, 6px);
+  --m4p-shadow: var(--shadow-md, 0 12px 32px rgba(14, 20, 27, 0.12));
+  --m4p-gap: 4px;
+  --m4p-wrap: var(--container, none);
+  --m4p-gutter: var(--gutter, 0px);
 
-  position: relative;
+  background: var(--bg, transparent);
   font-size: 15px;
+}
+
+/* On a theme with a page container (--container, --gutter) the bar lines up with the content under it. */
+.m4p-menu__wrap {
+  position: relative;
+  max-width: var(--m4p-wrap);
+  margin-inline: auto;
+  padding-inline: var(--m4p-gutter);
 }
 
 .m4p-menu .sr-only {
@@ -38,7 +48,7 @@
 .m4p-menu__bar {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: stretch;
   gap: var(--m4p-gap);
   margin: 0;
   padding: 0;
@@ -61,14 +71,57 @@
   text-decoration: none;
 }
 
+.m4p-menu--bar-center .m4p-menu__bar {
+  justify-content: center;
+}
+
 .m4p-menu__link {
-  padding: 10px 12px;
-  font-weight: 600;
+  min-height: 46px;
+  padding: 0 9px;
+  font-size: 14px;
+  font-weight: var(--fw-medium, 500);
+}
+
+/* The entry's toggle sits right after its link, so the link gives up its end padding to it. */
+.m4p-menu__entry--panel > .m4p-menu__link,
+.m4p-menu__entry:has(> .m4p-menu__dropdown) > .m4p-menu__link {
+  padding-inline-end: 2px;
 }
 
 .m4p-menu__entry:hover > .m4p-menu__link,
-.m4p-menu__entry:focus-within > .m4p-menu__link {
+.m4p-menu__entry:focus-within > .m4p-menu__link,
+.m4p-menu__entry.is-open > .m4p-menu__toggle,
+.m4p-menu__entry.is-current > .m4p-menu__link {
   color: var(--m4p-accent);
+}
+
+/* The entry of the current page is underlined like a tab; a shadow and not a pseudo-element, because a full-width
+   panel takes the positioning away from the entry. */
+.m4p-menu__entry.is-current {
+  box-shadow: inset 0 -2px 0 var(--m4p-accent);
+}
+
+/* The open entry is underlined by one line that slides from entry to entry (views/js/menu.js sets --ix, --iy, --iw). */
+.m4p-menu__ind {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 2px;
+  background: var(--m4p-accent);
+  transform: translate(var(--ix, 0), var(--iy, 0)) scaleX(var(--iw, 0));
+  transform-origin: 0 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: transform var(--duration-reveal, 0.34s) var(--ease-reveal, cubic-bezier(0.16, 1, 0.3, 1)), opacity var(--duration, 0.2s);
+}
+
+.m4p-menu__ind.is-on {
+  opacity: 1;
+}
+
+.m4p-menu__ind.is-snap {
+  transition: none;
 }
 
 .m4p-menu__icon {
@@ -90,7 +143,7 @@
 .m4p-menu__toggle {
   display: inline-flex;
   align-items: center;
-  padding: 4px 6px;
+  padding: 4px 9px 4px 2px;
   border: 0;
   background: none;
   color: var(--m4p-text-2);
@@ -109,7 +162,7 @@
 .m4p-menu__panel,
 .m4p-menu__dropdown {
   position: absolute;
-  top: 100%;
+  top: calc(100% + 6px);
   z-index: 40;
   background: var(--m4p-surface);
   border: 1px solid var(--m4p-border);
@@ -379,7 +432,8 @@
 }
 
 @media (max-width: 991px) {
-  .m4p-menu__bar {
+  .m4p-menu__bar,
+  .m4p-menu__ind {
     display: none;
   }
 
@@ -387,12 +441,20 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 10px 12px;
-    border: 1px solid var(--m4p-border);
-    border-radius: calc(var(--m4p-radius) / 2);
-    background: var(--m4p-surface);
+    min-height: 46px;
+    padding: 0 9px;
+    border: 0;
+    background: none;
     color: var(--m4p-text);
-    font-weight: 600;
+    font: inherit;
+    font-size: 14px;
+    font-weight: var(--fw-medium, 500);
+    cursor: pointer;
+  }
+
+  .m4p-menu__burger:hover,
+  .m4p-menu__burger[aria-expanded="true"] {
+    color: var(--m4p-accent);
   }
 
   .m4p-menu__burger-bars,
@@ -457,10 +519,15 @@
     overflow: auto;
   }
 
-  .m4p-menu__drawer-list {
+  /* Two classes, so a theme's reset of lists in its header does not take the padding away. */
+  .m4p-menu__drawer .m4p-menu__drawer-list {
     margin: 0;
-    padding: 0 16px;
+    padding: 0 var(--gutter, 16px);
     list-style: none;
+  }
+
+  .m4p-menu__drawer .m4p-menu__drawer-list .m4p-menu__drawer-list {
+    padding: 0;
   }
 
   .m4p-menu__drawer-item {
@@ -498,6 +565,11 @@
     text-align: left;
   }
 
+  .m4p-menu__drawer-link {
+    justify-content: flex-start;
+    gap: 10px;
+  }
+
   .m4p-menu__drawer-link--all {
     color: var(--m4p-accent);
     font-weight: 600;
@@ -517,10 +589,6 @@
 .m4p-menu__entry.is-current > .m4p-menu__link,
 .m4p-menu [aria-current="page"] {
   color: var(--m4p-accent);
-}
-
-.m4p-menu__entry.is-current > .m4p-menu__link {
-  box-shadow: inset 0 -2px 0 var(--m4p-accent);
 }
 
 .m4p-menu__link:focus-visible,

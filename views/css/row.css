@@ -8,15 +8,11 @@
 
 /*
  * The category row (Look of the menu → Category row): the row, the full-width
- * panel, the dimmed page and the category part of a theme's phone drawer.
+ * panel and the dimmed page; the phone drawer parts are in drawer.css.
  * Colours, fonts and radii come from the theme's custom properties, with
- * neutral fallbacks scoped to the row and the drawer parts instead of :root.
+ * neutral fallbacks scoped to the row instead of :root.
  */
-.m4p-cats,
-.dw-h,
-.dw-cats,
-.dw-hot,
-.dw-lv {
+.m4p-cats {
   --m4p-row-bg: var(--bg, #fff);
   --m4p-row-surface: var(--white, #fff);
   --m4p-row-muted: var(--surface-muted, #f1f3f5);
@@ -380,84 +376,3 @@ a.m4p-mg__h:hover > span { color: var(--m4p-row-accent); text-decoration: underl
   .m4p-cats .m4p-cats__ind { transition: opacity 0.15s !important; }
   .m4p-cats__scrim { animation-duration: 0.1s; }
 }
-
-/* A theme's phone drawer: category list, levels and links; the drawer itself and switching levels are the theme's. */
-.dw-h { margin: 0; padding-top: 4px; color: var(--m4p-row-text); font-weight: var(--m4p-row-semibold); font-size: 15px; font-family: var(--m4p-row-font-display); line-height: normal; }
-
-.dw-cats,
-.dw-rows,
-.dw-hot { margin: 0; padding: 0; list-style: none; }
-
-.dw-cats,
-.dw-rows { display: grid; }
-
-.dw-cats :is(button, a),
-.dw-rows a {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  min-height: 56px;
-  padding: 6px 0;
-  border: 0;
-  border-bottom: 1px solid var(--m4p-row-border);
-  background: none;
-  color: var(--m4p-row-text);
-  font-weight: var(--m4p-row-medium);
-  font-size: 15px;
-  font-family: var(--m4p-row-font);
-  line-height: normal;
-  text-align: left;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.dw-cats li:last-child :is(button, a),
-.dw-rows li:last-child a { border-bottom: 0; }
-.dw-cats picture { display: contents; }
-.dw-cats picture source { display: none; }
-.dw-cats img { flex: none; width: 40px; height: 40px; border-radius: var(--m4p-row-r-md); object-fit: cover; }
-.dw-cats span { flex: 1; }
-.dw-cats svg { flex: none; color: var(--m4p-row-text-2); }
-.dw-rows small { margin-left: auto; color: var(--m4p-row-text-2); font-size: 13px; font-variant-numeric: tabular-nums; }
-.dw-rows .all a { color: var(--m4p-row-accent); font-weight: var(--m4p-row-semibold); }
-
-.dw-back {
-  justify-self: start;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: var(--m4p-row-control-h);
-  padding: 0 10px 0 4px;
-  border: 0;
-  border-radius: var(--m4p-row-r-sm);
-  background: none;
-  color: var(--m4p-row-accent);
-  font-weight: var(--m4p-row-semibold);
-  font-size: 14px;
-  font-family: var(--m4p-row-font);
-  line-height: normal;
-  cursor: pointer;
-}
-
-.dw-back:hover { background: var(--m4p-row-accent-wash); }
-.dw-t { margin: 0; color: var(--m4p-row-text); font-weight: var(--m4p-row-semibold); font-size: 20px; font-family: var(--m4p-row-font-display); line-height: normal; }
-
-.dw-hot { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-
-.dw-hot a {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 10px;
-  border-radius: var(--m4p-row-r-md);
-  background: var(--m4p-row-chip);
-  color: var(--m4p-row-promo);
-  font-size: 14px;
-  font-weight: var(--m4p-row-semibold);
-  text-decoration: none;
-}
-
-.dw-hot li + li a { color: var(--m4p-row-accent); }
-.dw-hot svg { flex: none; width: 18px; height: 18px; }
