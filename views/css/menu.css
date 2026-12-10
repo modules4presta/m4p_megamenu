@@ -95,16 +95,33 @@
   color: var(--m4p-accent);
 }
 
-/* The open entry and the entry of the current page are underlined like a tab; a shadow and not a pseudo-element,
-   because a full-width panel takes the positioning away from the entry. */
-.m4p-menu__entry {
-  box-shadow: inset 0 -2px 0 transparent;
-  transition: box-shadow 0.15s ease;
-}
-
-.m4p-menu__entry.is-open,
+/* The entry of the current page is underlined like a tab; a shadow and not a pseudo-element, because a full-width
+   panel takes the positioning away from the entry. */
 .m4p-menu__entry.is-current {
   box-shadow: inset 0 -2px 0 var(--m4p-accent);
+}
+
+/* The open entry is underlined by one line that slides from entry to entry (views/js/menu.js sets --ix, --iy, --iw). */
+.m4p-menu__ind {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 2px;
+  background: var(--m4p-accent);
+  transform: translate(var(--ix, 0), var(--iy, 0)) scaleX(var(--iw, 0));
+  transform-origin: 0 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: transform var(--duration-reveal, 0.34s) var(--ease-reveal, cubic-bezier(0.16, 1, 0.3, 1)), opacity var(--duration, 0.2s);
+}
+
+.m4p-menu__ind.is-on {
+  opacity: 1;
+}
+
+.m4p-menu__ind.is-snap {
+  transition: none;
 }
 
 .m4p-menu__icon {
@@ -415,7 +432,8 @@
 }
 
 @media (max-width: 991px) {
-  .m4p-menu__bar {
+  .m4p-menu__bar,
+  .m4p-menu__ind {
     display: none;
   }
 

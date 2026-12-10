@@ -15,7 +15,8 @@ All notable changes to this module are documented here. The format follows
 ### Changed
 
 - The menu bar lines up with the page container of a theme that sets `--container` and `--gutter`, takes the
-  theme's background, and underlines the open entry and the entry of the current page.
+  theme's background, and underlines the entry of the current page. The open entry is underlined by one line that
+  slides between the entries, as in the row look.
 - Panels and dropdowns of the menu bar use the theme's medium radius and shadow and open a few pixels under the
   bar.
 - The category part of a theme's phone drawer is drawn in both looks of the menu; its styles moved to

@@ -47,6 +47,7 @@
         </li>
       {/foreach}
     </ul>
+    <span class="m4p-menu__ind" aria-hidden="true"></span>
   </div>
 
   {include file="module:m4p_megamenu/views/templates/front/drawer.tpl" entries=$m4p_menu}
