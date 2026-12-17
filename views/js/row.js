@@ -70,19 +70,6 @@
     Array.prototype.forEach.call(document.querySelectorAll('.m4p-cats'), function (nav) {
       row(nav);
     });
-    document.addEventListener('click', onStep);
-  }
-
-  /* Quantity steppers of the recommended product; the form itself is sent by the shop's add-to-cart script. */
-  function onStep(event) {
-    var button = event.target.closest && event.target.closest('.m4p-qty [data-m4p-step]');
-    if (!button) {
-      return;
-    }
-    var input = button.parentNode.querySelector('input');
-    var min = parseInt(input.getAttribute('min'), 10) || 1;
-    var value = (parseInt(input.value, 10) || min) + parseInt(button.getAttribute('data-m4p-step'), 10);
-    input.value = String(Math.max(min, value));
   }
 
   function row(nav) {
@@ -102,10 +89,13 @@
     var shellAnim = null;
     var hoverTimer = null;
     var leaveTimer = null;
+    var byKeyboard = false;
 
     if (!shell || !tabs.length) {
       return;
     }
+    document.addEventListener('keydown', function () { byKeyboard = true; }, true);
+    document.addEventListener('pointerdown', function () { byKeyboard = false; }, true);
     openDelay = isNaN(openDelay) ? 140 : openDelay;
     closeDelay = isNaN(closeDelay) ? 180 : closeDelay;
 
@@ -382,7 +372,11 @@
       nav.addEventListener('mouseenter', function () { clearTimeout(leaveTimer); });
       // The scrim sits inside the nav, so moving onto it never fires the nav's mouseleave.
       if (scrim) {
+        // A panel opened from the keyboard spreads the scrim under a resting pointer; that is not the pointer leaving.
         scrim.addEventListener('mouseenter', function () {
+          if (byKeyboard) {
+            return;
+          }
           clearTimeout(hoverTimer);
           leaveTimer = setTimeout(closeCat, closeDelay);
         });
@@ -427,6 +421,83 @@
       }
       edges();
     }
+
+    function focusables(panel) {
+      return Array.prototype.filter.call(
+        panel.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'),
+        function (el) { return el.offsetParent !== null; }
+      );
+    }
+
+    function barItems() {
+      return Array.prototype.slice.call(list.querySelectorAll('.m4p-cats__tab, .m4p-cats__hot > a'));
+    }
+
+    function stepBar(from, step) {
+      var items = barItems();
+      var at = items.indexOf(from) + step;
+      return at >= 0 && at < items.length ? items[at] : null;
+    }
+
+    // The shell stands after the whole row in the DOM, so Tab is led from an open entry into its panel and out to the next entry.
+    nav.addEventListener('keydown', function (event) {
+      var target = event.target;
+      var onTab = tabs.indexOf(target) > -1;
+      var onBar = onTab || barItems().indexOf(target) > -1;
+      if (onBar && (event.key === 'ArrowRight' || event.key === 'ArrowLeft')) {
+        var next = stepBar(target, event.key === 'ArrowRight' ? 1 : -1);
+        if (next) {
+          event.preventDefault();
+          next.focus();
+        }
+        return;
+      }
+      if (onTab && event.key === 'ArrowDown') {
+        event.preventDefault();
+        openCat(target);
+        var first = focusables(panelOf(target))[0];
+        if (first) {
+          first.focus();
+        }
+        return;
+      }
+      if (event.key !== 'Tab' || !current) {
+        return;
+      }
+      var panel = panelOf(current);
+      var inside = focusables(panel);
+      if (!inside.length) {
+        return;
+      }
+      if (target === current && !event.shiftKey) {
+        event.preventDefault();
+        inside[0].focus();
+      } else if (target === inside[0] && event.shiftKey) {
+        event.preventDefault();
+        current.focus();
+      } else if (target === inside[inside.length - 1] && !event.shiftKey) {
+        var after = stepBar(current, 1);
+        if (after) {
+          event.preventDefault();
+          closeCat();
+          after.focus();
+        }
+      }
+    });
+
+    nav.addEventListener('focusout', function (event) {
+      var to = event.relatedTarget;
+      if (!current || !to || nav.contains(to) || toggles.some(function (toggle) { return toggle.contains(to); })) {
+        return;
+      }
+      closeCat();
+    });
+
+    nav.addEventListener('focusin', function (event) {
+      if (byKeyboard && current && event.target !== current && barItems().indexOf(event.target) > -1) {
+        closeCat();
+      }
+    });
 
     document.addEventListener('keydown', function (event) {
       if (event.key !== 'Escape') {

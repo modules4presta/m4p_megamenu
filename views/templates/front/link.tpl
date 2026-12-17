@@ -13,7 +13,7 @@
     {if $node.icon_svg}{$node.icon_svg nofilter}{/if}
     <span class="m4p-menu__label">{$node.label|escape:'html':'UTF-8'}</span>
     {if $node.description && $desc|default:true}<span class="m4p-menu__desc">{$node.description|escape:'html':'UTF-8'}</span>{/if}
-    {if $node.badge}<span class="m4p-menu__badge m4p-menu__badge--{$node.badge.type|escape:'html':'UTF-8'}">{if $node.badge.text}{$node.badge.text|escape:'html':'UTF-8'}{else}{$node.badge.type|escape:'html':'UTF-8'}{/if}</span>{/if}
+    {include file="module:m4p_megamenu/views/templates/front/_partials/badge.tpl" node=$node}
   </a>
 {else}
   <span class="{$class|escape:'html':'UTF-8'} m4p-menu__plain">

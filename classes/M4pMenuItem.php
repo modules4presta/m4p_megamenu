@@ -199,21 +199,9 @@ class M4pMenuItem extends ObjectModel
      */
     public static function sanitizeUrl(string $url): string
     {
-        $url = trim($url);
-        if ($url === '') {
-            return '';
-        }
+        require_once __DIR__ . '/M4pRichText.php';
 
-        if (preg_match('~^(?:/|\#|\?)~', $url)) {
-            return $url;
-        }
-
-        $scheme = strtolower((string) parse_url($url, PHP_URL_SCHEME));
-        if (in_array($scheme, ['http', 'https', 'mailto', 'tel'], true)) {
-            return $url;
-        }
-
-        return '';
+        return M4pRichText::url($url);
     }
 
     /**

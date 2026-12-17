@@ -19,25 +19,19 @@
 
     <ul class="m4p-menu__bar">
       {foreach from=$m4p_menu item=entry}
-        <li class="m4p-menu__entry{if $entry.has_panel} m4p-menu__entry--panel{/if}{if $entry.devices == 1} m4p-menu--desktop-only{/if}{if $entry.devices == 2} m4p-menu--mobile-only{/if}"
+        <li class="m4p-menu__entry{if $entry.panel && $entry.panel.desktop} m4p-menu__entry--panel{/if}{if $entry.devices == 1} m4p-menu--desktop-only{/if}{if $entry.devices == 2} m4p-menu--mobile-only{/if}"
           data-entry="{$entry.id|intval}">
           {include file="module:m4p_megamenu/views/templates/front/link.tpl" node=$entry class="m4p-menu__link" desc=false}
 
-          {if $entry.has_panel && ($entry.children || $entry.promo)}
+          {if $entry.panel && $entry.panel.desktop}
             <button type="button" class="m4p-menu__toggle" aria-expanded="false" aria-controls="m4p-panel-{$entry.id|intval}">
               <span class="sr-only">{l s='Open the panel' d='Modules.M4pmegamenu.Shop'}</span>
               <span class="m4p-menu__chevron" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg></span>
             </button>
             <div class="m4p-menu__panel" id="m4p-panel-{$entry.id|intval}" hidden>
-              {if $entry.layout == 'split'}
-                {include file="module:m4p_megamenu/views/templates/front/layouts/split.tpl" entry=$entry}
-              {elseif $entry.layout == 'tabs'}
-                {include file="module:m4p_megamenu/views/templates/front/layouts/tabs.tpl" entry=$entry}
-              {else}
-                {include file="module:m4p_megamenu/views/templates/front/layouts/classic.tpl" entry=$entry}
-              {/if}
+              {include file="module:m4p_megamenu/views/templates/front/_partials/panel.tpl" entry=$entry}
             </div>
-          {elseif $entry.children}
+          {elseif $entry.children && !$entry.has_panel}
             <ul class="m4p-menu__dropdown" hidden>
               {foreach from=$entry.children item=child}
                 <li{if $child.devices == 1} class="m4p-menu--desktop-only"{/if}{if $child.devices == 2} class="m4p-menu--mobile-only"{/if}>{include file="module:m4p_megamenu/views/templates/front/link.tpl" node=$child class="m4p-menu__dropdown-link"}</li>
