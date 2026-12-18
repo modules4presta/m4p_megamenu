@@ -1,6 +1,6 @@
 {
     "name": "modules4presta/m4p_megamenu",
-    "description": "A mega menu for PrestaShop: top-level categories open a panel of columns with icons, subcategory links and a promo banner.",
+    "description": "A mega menu for PrestaShop: bar entries open panels built from rows, columns and blocks, with a mobile drawer.",
     "type": "prestashop-module",
     "license": "MIT",
     "homepage": "https://nice-code.com/pl/oferta/moduly-prestashop",

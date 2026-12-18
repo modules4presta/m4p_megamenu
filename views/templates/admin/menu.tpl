@@ -6,310 +6,89 @@
  * @license   https://opensource.org/licenses/MIT MIT License
  *}
 
-<div class="panel">
-  <div class="panel-heading">
-    <i class="icon-sitemap"></i> {l s='Shop menu' d='Modules.M4pmegamenu.Admin'}
-    <span class="badge">{$m4p_menu_items|intval}</span>
-  </div>
-
-  <div class="m4p-menu">
-    <div class="m4p-menu__tree">
-      <div class="m4p-menu__toolbar">
-        <button type="button" class="btn btn-primary" id="m4p-menu-add">
-          <i class="icon-plus"></i> {l s='Add an entry' d='Modules.M4pmegamenu.Admin'}
-        </button>
-        <span class="text-muted">{l s='Drag an entry to move it or change its order. Three levels: menu bar, column, link.' d='Modules.M4pmegamenu.Admin'}</span>
+{assign var=head value=$m4p_mm.header}
+{assign var=t value=$m4p_mm.text}
+<div class="m4p-admin m4p-mm" data-m4p-page="m4p-megamenu" data-m4p-lang="{$m4p_page.lang_id|intval}" data-i18n-changed="{$m4p_page.i18n.changed|escape:'html':'UTF-8'}" data-mm-data="{$m4p_mm.data|escape:'html':'UTF-8'}">
+  {include file="`$smarty.current_dir`/m4p-admin/sprite.tpl"}
+  {include file="`$smarty.current_dir`/_partials/icons.tpl" icons=$m4p_mm.icons}
+  <div class="m4p-page">
+    <header class="m4p-modhead m4p-modhead--compact">
+      <div class="m4p-mark" aria-hidden="true">MM</div>
+      <div class="m4p-modhead__main">
+        <div class="m4p-modhead__top">
+          <h2 class="m4p-modhead__name">{$head.name|escape:'html':'UTF-8'}</h2>
+          <span class="m4p-chip">v{$head.version|escape:'html':'UTF-8'}</span>
+        </div>
+        <p class="m4p-modhead__purpose">{$head.purpose|escape:'html':'UTF-8'}</p>
       </div>
-      <div id="m4p-menu-tree"></div>
-      <p class="text-muted m4p-menu__empty" id="m4p-menu-empty">
-        {l s='The menu is empty. Add an entry, or fill it from ps_mainmenu in the module configuration.' d='Modules.M4pmegamenu.Admin'}
-      </p>
-    </div>
-
-    <div class="m4p-menu__side">
-      <div id="m4p-menu-form"></div>
-      <p class="text-muted" id="m4p-menu-form-empty">{l s='Pick an entry to edit it.' d='Modules.M4pmegamenu.Admin'}</p>
-    </div>
-  </div>
-</div>
-
-<template id="m4p-menu-form-tpl">
-  <form class="m4p-menu-form">
-    <div class="m4p-menu-form__head">
-      <strong class="m4p-menu-form__title"></strong>
-      <span class="m4p-menu-form__where text-muted"></span>
-    </div>
-
-    <div class="m4p-menu-form__errors alert alert-danger" hidden></div>
-
-    <div class="form-group">
-      <label>{l s='Entry type' d='Modules.M4pmegamenu.Admin'}</label>
-      <select class="form-control" data-field="type">
-        <option value="category">{l s='Category' d='Modules.M4pmegamenu.Admin'}</option>
-        <option value="cms">{l s='CMS page' d='Modules.M4pmegamenu.Admin'}</option>
-        <option value="cms_category">{l s='CMS category' d='Modules.M4pmegamenu.Admin'}</option>
-        <option value="product">{l s='Product' d='Modules.M4pmegamenu.Admin'}</option>
-        <option value="manufacturer">{l s='Brand' d='Modules.M4pmegamenu.Admin'}</option>
-        <option value="supplier">{l s='Supplier' d='Modules.M4pmegamenu.Admin'}</option>
-        <option value="all_manufacturers">{l s='All brands' d='Modules.M4pmegamenu.Admin'}</option>
-        <option value="all_suppliers">{l s='All suppliers' d='Modules.M4pmegamenu.Admin'}</option>
-        <option value="link">{l s='Link' d='Modules.M4pmegamenu.Admin'}</option>
-        <option value="label">{l s='Heading without a link' d='Modules.M4pmegamenu.Admin'}</option>
-      </select>
-    </div>
-
-    <div class="form-group m4p-menu-form__object">
-      <label>{l s='Points at' d='Modules.M4pmegamenu.Admin'}</label>
-      <select class="form-control" data-field="id_object"></select>
-      <input type="number" class="form-control m4p-menu-form__object-id" data-field="id_object_number" min="1" hidden>
-    </div>
-
-    <div class="form-group m4p-menu-form__source">
-      <label>{l s='Entries below' d='Modules.M4pmegamenu.Admin'}</label>
-      <select class="form-control" data-field="source">
-        <option value="manual">{l s='The ones added here' d='Modules.M4pmegamenu.Admin'}</option>
-        <option value="children">{l s='Taken from the catalogue' d='Modules.M4pmegamenu.Admin'}</option>
-        <option value="products">{l s='Products of this category' d='Modules.M4pmegamenu.Admin'}</option>
-      </select>
-      <input type="number" class="form-control" data-field="source_limit" min="0" max="60"
-        placeholder="{l s='How many at most, 0 for no limit' d='Modules.M4pmegamenu.Admin'}">
-    </div>
-
-    <div class="m4p-menu-form__langs"></div>
-
-    <div class="form-group">
-      <label>{l s='Icon' d='Modules.M4pmegamenu.Admin'}</label>
-      <div class="m4p-menu-form__icon">
-        <button type="button" class="m4p-mm-col__icon m4p-mm-col__icon--empty m4p-menu-form__icon-button"
-          aria-haspopup="dialog" aria-expanded="false"
-          title="{l s='Change the icon' d='Modules.M4pmegamenu.Admin'}"
-          aria-label="{l s='Change the icon' d='Modules.M4pmegamenu.Admin'}"></button>
-        <span class="m4p-menu-form__icon-name text-muted"></span>
-        <button type="button" class="btn btn-default btn-xs m4p-menu-form__icon-clear">
-          {l s='No icon' d='Modules.M4pmegamenu.Admin'}
-        </button>
-        <input type="hidden" data-field="icon" value="">
+      <div class="m4p-modhead__side">
+        <span class="m4p-status{if $head.enabled} m4p-status--success{/if}"><svg class="m4p-icon" aria-hidden="true" focusable="false"><use href="#m4pi-{if $head.enabled}circle-check{else}minus{/if}"/></svg> {$head.status|escape:'html':'UTF-8'}</span>
+        <ul class="m4p-modhead__links">
+          <li><a href="{$head.settings|escape:'html':'UTF-8'}" data-mm-tab-link="m4p-megamenu-tab-settings"><svg class="m4p-icon" aria-hidden="true" focusable="false"><use href="#m4pi-settings"/></svg> {$t.settings|escape:'html':'UTF-8'}</a></li>
+          {foreach $head.links as $link}
+            <li><a href="{$link.url|escape:'html':'UTF-8'}" target="_blank" rel="noopener noreferrer">{$link.label|escape:'html':'UTF-8'}<svg class="m4p-icon" aria-hidden="true" focusable="false"><use href="#m4pi-external-link"/></svg></a></li>
+          {/foreach}
+        </ul>
       </div>
-    </div>
+    </header>
 
-    <div class="form-group m4p-menu-form__panel">
-      <label class="m4p-menu-check">
-        <input type="checkbox" data-field="has_panel">
-        <span>{l s='Opens a panel' d='Modules.M4pmegamenu.Admin'}</span>
-      </label>
-      <select class="form-control" data-field="layout">
-        <option value="classic">{l s='Layout: classic' d='Modules.M4pmegamenu.Admin'}</option>
-        <option value="split">{l s='Layout: columns and a promo' d='Modules.M4pmegamenu.Admin'}</option>
-        <option value="tabs">{l s='Layout: sections on hover' d='Modules.M4pmegamenu.Admin'}</option>
-      </select>
-    </div>
-
-    <fieldset class="m4p-menu-form__row">
-      <legend>{l s='Panel in the category row' d='Modules.M4pmegamenu.Admin'}</legend>
-
-      <label class="m4p-menu-check">
-        <input type="checkbox" data-field="show_count">
-        <span>{l s='Number of products next to the category name' d='Modules.M4pmegamenu.Admin'}</span>
-      </label>
-
-      <div class="form-group">
-        <label>{l s='Products listed under each subcategory' d='Modules.M4pmegamenu.Admin'}</label>
-        <input type="number" class="form-control fixed-width-sm" data-field="group_products" min="0" max="12">
-        <p class="help-block">{l s='0 shows the subcategory names only. To pick the products yourself, set the entries below to the ones added here, add the subcategories under this entry and the products under each of them.' d='Modules.M4pmegamenu.Admin'}</p>
-      </div>
-
-      <label class="m4p-menu-check">
-        <input type="checkbox" data-field="promo_product">
-        <span>{l s='Recommended product' d='Modules.M4pmegamenu.Admin'}</span>
-      </label>
-
-      <div class="m4p-menu-form__product">
-        <div class="form-group">
-          <label>{l s='Product' d='Modules.M4pmegamenu.Admin'}</label>
-          <div class="m4p-menu-form__product-picked">
-            <strong class="m4p-menu-form__product-name" data-auto="{l s='First product with a photo' d='Modules.M4pmegamenu.Admin'}"></strong>
-            <button type="button" class="btn btn-default btn-xs m4p-menu-form__product-clear">{l s='Pick automatically' d='Modules.M4pmegamenu.Admin'}</button>
+    <section aria-label="{$t.state|escape:'html':'UTF-8'}">
+      <div class="m4p-tiles m4p-tiles--compact">
+        {foreach ['bar' => $t.tile_bar, 'panels' => $t.tile_panels, 'devices' => $t.tile_devices, 'templates' => $t.tile_templates] as $tile => $label}
+          <div class="m4p-tile m4p-tile--ok">
+            <div class="m4p-tile__head">
+              <span>{$label|escape:'html':'UTF-8'}</span>
+              <span class="m4p-tile__icon"><svg class="m4p-icon" aria-hidden="true" focusable="false"><use href="#m4pi-circle-check"/></svg><span class="m4p-sr">{$t.tile_ok|escape:'html':'UTF-8'}</span></span>
+            </div>
+            <div class="m4p-tile__body">
+              <p class="m4p-tile__value" data-mm-tile="{$tile|escape:'html':'UTF-8'}"></p>
+              <p class="m4p-tile__note" data-mm-tile-note="{$tile|escape:'html':'UTF-8'}"></p>
+            </div>
           </div>
-          <input type="search" class="form-control m4p-menu-form__product-search" autocomplete="off"
-            placeholder="{l s='Type a name or reference' d='Modules.M4pmegamenu.Admin'}">
-          <ul class="m4p-menu-form__product-results" hidden></ul>
-          <input type="hidden" data-field="id_product_promo" value="0">
-          <p class="help-block">{l s='Without a pick the panel shows the first product with a photo in this category.' d='Modules.M4pmegamenu.Admin'}</p>
-        </div>
-
-        <div class="form-group">
-          <label>{l s='Links under the product' d='Modules.M4pmegamenu.Admin'}</label>
-          <div class="m4p-menu-form__links"></div>
-          <button type="button" class="btn btn-default btn-xs m4p-menu-form__link-add">
-            <i class="icon-plus"></i> {l s='Add a link' d='Modules.M4pmegamenu.Admin'}
-          </button>
-        </div>
+        {/foreach}
       </div>
-    </fieldset>
+    </section>
 
-    <div class="m4p-menu-form__promo">
-      <label class="m4p-menu-check">
-        <input type="checkbox" data-field="promo_enabled">
-        <span>{l s='Promo block in the panel' d='Modules.M4pmegamenu.Admin'}</span>
-      </label>
-
-      <div class="m4p-menu-form__promo-fields">
-        <div class="m4p-menu-form__promo-langs"></div>
-
-        <div class="form-group">
-          <label>{l s='Image address' d='Modules.M4pmegamenu.Admin'}</label>
-          <input type="text" class="form-control" data-field="promo_image" maxlength="255">
+    <div class="m4p-tabs" role="tablist" aria-label="{$t.tasks|escape:'html':'UTF-8'}">
+      <button class="m4p-tab" role="tab" type="button" id="m4p-megamenu-tab-menu" aria-controls="m4p-megamenu-panel-menu" aria-selected="true">{$t.tab_menu|escape:'html':'UTF-8'} <span class="m4p-tab__count" data-mm-count hidden>0</span></button>
+      <button class="m4p-tab" role="tab" type="button" id="m4p-megamenu-tab-settings" aria-controls="m4p-megamenu-panel-settings" aria-selected="false" tabindex="-1">{$t.tab_settings|escape:'html':'UTF-8'} <span class="m4p-tab__count" data-m4p-count-for="settings" hidden>0</span></button>
+      <button class="m4p-tab" role="tab" type="button" id="m4p-megamenu-tab-tools" aria-controls="m4p-megamenu-panel-tools" aria-selected="false" tabindex="-1">{$t.tab_tools|escape:'html':'UTF-8'}</button>
+    </div>
+    <div class="m4p-page-stack" role="tabpanel" id="m4p-megamenu-panel-menu" aria-labelledby="m4p-megamenu-tab-menu" data-m4p-panel="menu">
+      <div class="m4p-mm__editor" data-mm-editor>
+        <div>
+          <h3 class="m4p-mm__h">{$t.bar|escape:'html':'UTF-8'}</h3>
+          <p class="m4p-mm__hint">{$t.bar_hint|escape:'html':'UTF-8'}</p>
+          <div data-mm-strip></div>
         </div>
-
-        <div class="form-group m4p-menu-form__dates">
-          <label>{l s='Shown from' d='Modules.M4pmegamenu.Admin'}</label>
-          <input type="datetime-local" class="form-control" data-field="promo_date_from">
-          <label>{l s='until' d='Modules.M4pmegamenu.Admin'}</label>
-          <input type="datetime-local" class="form-control" data-field="promo_date_to">
+        <div class="m4p-alert m4p-alert--danger" role="alert" data-mm-alert hidden>
+          <svg class="m4p-icon m4p-icon--lg m4p-alert__icon" aria-hidden="true" focusable="false"><use href="#m4pi-circle-alert"/></svg>
+          <div class="m4p-alert__body"><p class="m4p-alert__text" data-mm-alert-text></p></div>
         </div>
+        <section class="m4p-card m4p-card--wide" data-mm-card aria-label="{$t.card|escape:'html':'UTF-8'}"></section>
+        <div>
+          <h3 class="m4p-mm__h">{$t.panel|escape:'html':'UTF-8'}</h3>
+          <p class="m4p-mm__hint">{$t.panel_hint|escape:'html':'UTF-8'}</p>
+          <div class="m4p-mm__panel" data-mm-builder></div>
+        </div>
+        <p class="m4p-sr" aria-live="polite" data-mm-live></p>
       </div>
     </div>
+    {include file="`$smarty.current_dir`/_partials/settings.tpl"}
+    {include file="`$smarty.current_dir`/_partials/tools.tpl" tools=$m4p_tools}
 
-    <div class="form-group">
-      <label>{l s='Badge' d='Modules.M4pmegamenu.Admin'}</label>
-      <select class="form-control" data-field="badge_type">
-        <option value="">{l s='None' d='Modules.M4pmegamenu.Admin'}</option>
-        <option value="new">{l s='New' d='Modules.M4pmegamenu.Admin'}</option>
-        <option value="free">{l s='Free' d='Modules.M4pmegamenu.Admin'}</option>
-        <option value="custom">{l s='Text of its own' d='Modules.M4pmegamenu.Admin'}</option>
-      </select>
+    <div class="m4p-savebar" data-mm-savebar>
+      <div class="m4p-savebar__inner">
+        <span class="m4p-savebar__status">
+          <span class="m4p-savebar__changed" aria-live="polite"></span>
+          <span class="m4p-savebar__busy"><svg class="m4p-icon m4p-spin" aria-hidden="true" focusable="false"><use href="#m4pi-loader-circle"/></svg> {$t.saving|escape:'html':'UTF-8'}</span>
+          <span class="m4p-savebar__done"><svg class="m4p-icon" aria-hidden="true" focusable="false"><use href="#m4pi-circle-check"/></svg> {$t.saved|escape:'html':'UTF-8'}</span>
+        </span>
+        <div class="m4p-savebar__actions" data-mm-actions>
+          <button type="button" class="m4p-btn" data-mm-discard>{$t.discard|escape:'html':'UTF-8'}</button>
+          <button type="button" class="m4p-btn m4p-btn--accent" data-mm-save>{$t.save|escape:'html':'UTF-8'}</button>
+        </div>
+      </div>
     </div>
-
-    <div class="form-group">
-      <label>{l s='Shown on' d='Modules.M4pmegamenu.Admin'}</label>
-      <select class="form-control" data-field="devices">
-        <option value="3">{l s='Desktop and mobile' d='Modules.M4pmegamenu.Admin'}</option>
-        <option value="1">{l s='Desktop only' d='Modules.M4pmegamenu.Admin'}</option>
-        <option value="2">{l s='Mobile only' d='Modules.M4pmegamenu.Admin'}</option>
-      </select>
-    </div>
-
-    <div class="form-group m4p-menu-form__dates">
-      <label>{l s='Shown from' d='Modules.M4pmegamenu.Admin'}</label>
-      <input type="datetime-local" class="form-control" data-field="date_from">
-      <label>{l s='until' d='Modules.M4pmegamenu.Admin'}</label>
-      <input type="datetime-local" class="form-control" data-field="date_to">
-    </div>
-
-    <div class="form-group">
-      <label>{l s='Customer groups' d='Modules.M4pmegamenu.Admin'}</label>
-      <div class="m4p-menu-form__groups"></div>
-      <p class="help-block">{l s='Nothing ticked means every group.' d='Modules.M4pmegamenu.Admin'}</p>
-    </div>
-
-    <div class="form-group m4p-menu-form__flags">
-      <label class="m4p-menu-check"><input type="checkbox" data-field="active"> <span>{l s='Active' d='Modules.M4pmegamenu.Admin'}</span></label>
-      <label class="m4p-menu-check"><input type="checkbox" data-field="target_blank"> <span>{l s='Opens in a new tab' d='Modules.M4pmegamenu.Admin'}</span></label>
-      <label class="m4p-menu-check"><input type="checkbox" data-field="nofollow"> <span>nofollow</span></label>
-    </div>
-
-    <div class="m4p-menu-form__actions">
-      <button type="submit" class="btn btn-primary"><i class="process-icon-save"></i> {l s='Save' d='Modules.M4pmegamenu.Admin'}</button>
-      <button type="button" class="btn btn-default m4p-menu-form__cancel">{l s='Cancel' d='Modules.M4pmegamenu.Admin'}</button>
-      <button type="button" class="btn btn-danger m4p-menu-form__delete">
-        <i class="icon-trash"></i> {l s='Delete' d='Modules.M4pmegamenu.Admin'}
-      </button>
-    </div>
-  </form>
-</template>
-
-<template id="m4p-menu-lang-tpl">
-  <div class="m4p-menu-lang">
-    <p class="m4p-menu-lang__iso"></p>
-    <label>{l s='Label' d='Modules.M4pmegamenu.Admin'}
-      <input type="text" class="form-control" data-lang-field="label" maxlength="128">
-    </label>
-    <label>{l s='Subtitle in the panel' d='Modules.M4pmegamenu.Admin'}
-      <input type="text" class="form-control" data-lang-field="description" maxlength="255">
-    </label>
-    <label>{l s='Address' d='Modules.M4pmegamenu.Admin'}
-      <input type="text" class="form-control" data-lang-field="url" maxlength="500" placeholder="/promocje">
-    </label>
-    <label>{l s='Badge text' d='Modules.M4pmegamenu.Admin'}
-      <input type="text" class="form-control" data-lang-field="badge_text" maxlength="60">
-    </label>
-    <label class="m4p-menu-lang__kicker">{l s='Line above the recommended product' d='Modules.M4pmegamenu.Admin'}
-      <input type="text" class="form-control" data-lang-field="promo_kicker" maxlength="128"
-        placeholder="{l s='Recommended in this category' d='Modules.M4pmegamenu.Shop'}">
-    </label>
-  </div>
-</template>
-
-<template id="m4p-menu-link-tpl">
-  <div class="m4p-menu-link">
-    <button type="button" class="m4p-mm-col__icon m4p-mm-col__icon--empty m4p-menu-link__icon"
-      aria-haspopup="dialog" aria-expanded="false"
-      title="{l s='Change the icon' d='Modules.M4pmegamenu.Admin'}"
-      aria-label="{l s='Change the icon' d='Modules.M4pmegamenu.Admin'}"></button>
-    <div class="m4p-menu-link__langs"></div>
-    <button type="button" class="btn btn-default btn-xs m4p-menu-link__remove"
-      title="{l s='Remove the link' d='Modules.M4pmegamenu.Admin'}"
-      aria-label="{l s='Remove the link' d='Modules.M4pmegamenu.Admin'}"><i class="icon-trash"></i></button>
-  </div>
-</template>
-
-<template id="m4p-menu-link-lang-tpl">
-  <div class="m4p-menu-link__lang">
-    <span class="m4p-menu-lang__iso"></span>
-    <input type="text" class="form-control" data-link-field="label" maxlength="128"
-      aria-label="{l s='Label' d='Modules.M4pmegamenu.Admin'}" placeholder="{l s='Label' d='Modules.M4pmegamenu.Admin'}">
-    <input type="text" class="form-control" data-link-field="url" maxlength="500"
-      aria-label="{l s='Address' d='Modules.M4pmegamenu.Admin'}" placeholder="/promocje">
-  </div>
-</template>
-
-<template id="m4p-menu-item-tpl">
-  <li class="m4p-menu-item">
-    <div class="m4p-menu-item__row">
-      <span class="m4p-menu-handle" title="{l s='Move' d='Modules.M4pmegamenu.Admin'}">⠿</span>
-      <span class="m4p-menu-item__icon"></span>
-      <button type="button" class="m4p-menu-item__name"></button>
-      <span class="m4p-menu-item__meta"></span>
-      <button type="button" class="btn btn-default btn-xs m4p-menu-item__add"
-        title="{l s='Add below' d='Modules.M4pmegamenu.Admin'}"><i class="icon-plus"></i></button>
-    </div>
-    <ul class="m4p-menu-list"></ul>
-  </li>
-</template>
-
-<template id="m4p-menu-promo-lang-tpl">
-  <div class="m4p-menu-lang">
-    <p class="m4p-menu-lang__iso"></p>
-    <label>{l s='Heading' d='Modules.M4pmegamenu.Admin'}
-      <input type="text" class="form-control" data-promo-field="title" maxlength="128">
-    </label>
-    <label>{l s='Text' d='Modules.M4pmegamenu.Admin'}
-      <textarea class="form-control" data-promo-field="description" rows="2" maxlength="400"></textarea>
-    </label>
-    <label>{l s='Button text' d='Modules.M4pmegamenu.Admin'}
-      <input type="text" class="form-control" data-promo-field="cta" maxlength="60">
-    </label>
-    <label>{l s='Address' d='Modules.M4pmegamenu.Admin'}
-      <input type="text" class="form-control" data-promo-field="url" maxlength="500" placeholder="/pakiet-startowy">
-    </label>
-  </div>
-</template>
-
-<div id="m4p-menu-icon-modal" class="m4p-mm-modal" hidden>
-  <div class="m4p-mm-modal__backdrop"></div>
-  <div class="m4p-mm-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="m4p-menu-icon-title">
-    <div class="m4p-mm-modal__head">
-      <strong id="m4p-menu-icon-title">{l s='Pick an icon' d='Modules.M4pmegamenu.Admin'}</strong>
-      <button type="button" class="m4p-mm-modal__close" aria-label="{l s='Close' d='Modules.M4pmegamenu.Admin'}">&times;</button>
-    </div>
-    <div class="m4p-mm-modal__search">
-      <input type="search" id="m4p-menu-icon-search" class="form-control"
-        aria-label="{l s='Filter by name' d='Modules.M4pmegamenu.Admin'}"
-        placeholder="{l s='Filter by name' d='Modules.M4pmegamenu.Admin'}">
-    </div>
-    <div class="m4p-mm-modal__grid" id="m4p-menu-icon-grid"></div>
-    <p class="text-muted m4p-mm-modal__empty" id="m4p-menu-icon-empty" hidden>
-      {l s='No icon matches.' d='Modules.M4pmegamenu.Admin'}
-    </p>
   </div>
 </div>

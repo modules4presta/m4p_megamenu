@@ -46,7 +46,6 @@
     var ignoreFocus = false;
 
     markCurrent();
-    wireTabs();
 
     root.addEventListener('mousemove', function (event) {
       pointer.x = event.clientX;
@@ -234,88 +233,6 @@
       if (event.key === 'Home' || event.key === 'End') {
         event.preventDefault();
         links[event.key === 'Home' ? 0 : links.length - 1].focus();
-      }
-    }
-
-    /**
-     * The tabs layout: one section of the panel at a time, picked by hover or
-     * by the arrow keys. Every section is in the page, so with this file blocked
-     * the first one stays open and the rest are reachable from the drawer.
-     */
-    function wireTabs() {
-      Array.prototype.forEach.call(root.querySelectorAll('.m4p-panel__rail'), function (rail) {
-        var tabs = Array.prototype.slice.call(rail.querySelectorAll('[role="tab"]'));
-        if (!tabs.length) {
-          return;
-        }
-
-        rail.addEventListener('mouseover', function (event) {
-          var tab = tabOf(event.target);
-          if (tab) {
-            selectTab(tabs, tab, false);
-          }
-        });
-
-        rail.addEventListener('click', function (event) {
-          var tab = tabOf(event.target);
-          if (tab) {
-            selectTab(tabs, tab, true);
-          }
-        });
-
-        rail.addEventListener('focusin', function (event) {
-          var tab = tabOf(event.target);
-          if (tab) {
-            selectTab(tabs, tab, false);
-          }
-        });
-
-        rail.addEventListener('keydown', function (event) {
-          var tab = tabOf(event.target);
-          if (!tab) {
-            return;
-          }
-
-          var index = tabs.indexOf(tab);
-          var step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
-
-          if (step) {
-            // Up and down belong to the rail here; without this the panel would
-            // also act on them.
-            event.preventDefault();
-            event.stopPropagation();
-            selectTab(tabs, tabs[(index + step + tabs.length) % tabs.length], true);
-
-            return;
-          }
-
-          if (event.key === 'Home' || event.key === 'End') {
-            event.preventDefault();
-            event.stopPropagation();
-            selectTab(tabs, event.key === 'Home' ? tabs[0] : tabs[tabs.length - 1], true);
-          }
-        });
-      });
-    }
-
-    function tabOf(node) {
-      return node && node.closest ? node.closest('[role="tab"]') : null;
-    }
-
-    function selectTab(tabs, tab, moveFocus) {
-      tabs.forEach(function (one) {
-        var selected = one === tab;
-        one.setAttribute('aria-selected', selected ? 'true' : 'false');
-        one.tabIndex = selected ? 0 : -1;
-
-        var pane = document.getElementById(one.getAttribute('aria-controls'));
-        if (pane) {
-          pane.hidden = !selected;
-        }
-      });
-
-      if (moveFocus) {
-        tab.focus();
       }
     }
 

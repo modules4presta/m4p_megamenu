@@ -23,6 +23,9 @@ class M4pMenuImport
 {
     public const SOURCE_MODULE = 'ps_mainmenu';
 
+    /** Hooks ps_mainmenu was taken off, per shop, so they can be given back. */
+    public const CFG_UNHOOKED = 'M4P_MEGAMENU_UNHOOKED';
+
     /**
      * Prefixes of ps_mainmenu entries, longest first: CMS_CAT and ALLMAN have
      * to be recognised before CMS and MAN.
@@ -112,6 +115,54 @@ class M4pMenuImport
         foreach ($hooks as $hook) {
             $done = $module->unregisterHook($hook, $shops) && $done;
         }
+
+        $stored = self::unhooked();
+        foreach ($shops ?? array_map('intval', Shop::getShops(false, null, true)) as $id) {
+            $stored[(string) $id] = array_values(array_unique(array_merge($stored[(string) $id] ?? [], $hooks)));
+        }
+        Configuration::updateGlobalValue(self::CFG_UNHOOKED, (string) json_encode($stored));
+
+        return $done;
+    }
+
+    /**
+     * Hooks ps_mainmenu was taken off by unhook(), shop id => hook names.
+     *
+     * @return array<string, string[]>
+     */
+    public static function unhooked(): array
+    {
+        $stored = json_decode((string) Configuration::getGlobalValue(self::CFG_UNHOOKED), true);
+
+        return is_array($stored) ? $stored : [];
+    }
+
+    /**
+     * Puts ps_mainmenu back on the hooks unhook() took it off.
+     *
+     * @param int|null $idShop null: every shop
+     *
+     * @return bool
+     */
+    public static function rehook(?int $idShop = null): bool
+    {
+        $stored = self::unhooked();
+        $module = Module::getInstanceByName(self::SOURCE_MODULE);
+        if (!$module instanceof Module || !Module::isInstalled(self::SOURCE_MODULE)) {
+            return $stored === [];
+        }
+
+        $done = true;
+        foreach ($stored as $id => $hooks) {
+            if ($idShop !== null && (int) $id !== $idShop) {
+                continue;
+            }
+            foreach ($hooks as $hook) {
+                $done = $module->registerHook((string) $hook, [(int) $id]) && $done;
+            }
+            unset($stored[$id]);
+        }
+        Configuration::updateGlobalValue(self::CFG_UNHOOKED, (string) json_encode($stored));
 
         return $done;
     }

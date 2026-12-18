@@ -21,6 +21,7 @@ class M4pMenuSchema
         'm4p_menu_zone',
         'm4p_menu_zone_lang',
         'm4p_menu_cache',
+        'm4p_menu_template',
     ];
 
     /**
@@ -107,6 +108,19 @@ class M4pMenuSchema
                 PRIMARY KEY (`id_m4p_menu_zone`, `id_lang`)
             ) ENGINE = {$engine} DEFAULT CHARSET=utf8mb4",
 
+            "CREATE TABLE IF NOT EXISTS `{$p}m4p_menu_template` (
+                `id_m4p_menu_template` INT(10) UNSIGNED NOT NULL AUTO_INCREMENT,
+                `id_shop` INT(10) UNSIGNED NOT NULL DEFAULT 1,
+                `code` VARCHAR(32) NOT NULL DEFAULT '',
+                `name` VARCHAR(128) NOT NULL DEFAULT '',
+                `layout` LONGTEXT NOT NULL,
+                `position` INT(10) UNSIGNED NOT NULL DEFAULT 0,
+                `date_add` DATETIME NOT NULL,
+                `date_upd` DATETIME NOT NULL,
+                PRIMARY KEY (`id_m4p_menu_template`),
+                KEY `shop` (`id_shop`, `position`)
+            ) ENGINE = {$engine} DEFAULT CHARSET=utf8mb4",
+
             "CREATE TABLE IF NOT EXISTS `{$p}m4p_menu_cache` (
                 `cache_key` CHAR(32) NOT NULL,
                 `id_shop` INT(10) UNSIGNED NOT NULL,
@@ -139,6 +153,9 @@ class M4pMenuSchema
                 'show_count' => 'TINYINT(1) NOT NULL DEFAULT 1',
                 'promo_product' => 'TINYINT(1) NOT NULL DEFAULT 1',
                 'id_product_promo' => 'INT(10) UNSIGNED NOT NULL DEFAULT 0',
+                'id_template' => 'INT(10) UNSIGNED NOT NULL DEFAULT 0',
+                'panel_layout' => 'LONGTEXT NULL DEFAULT NULL',
+                'panel_overrides' => 'LONGTEXT NULL DEFAULT NULL',
             ],
             'm4p_menu_item_lang' => [
                 'promo_kicker' => "VARCHAR(128) NOT NULL DEFAULT ''",

@@ -1,0 +1,220 @@
+/*
+ * m4p_megamenu
+ *
+ * @author    Modules4Presta <contact@modules4presta.io>
+ * @copyright 2026 Nice Code sp. z o.o. (Modules4Presta)
+ * @license   https://opensource.org/licenses/MIT MIT License
+ */
+
+/*
+ * The content of a panel in both looks of the menu (_partials/panel.tpl): rows
+ * of 12 units, columns and the blocks, and the same blocks stacked in a phone
+ * drawer (.m4p-dwb). Colours, fonts and radii come from the theme's custom
+ * properties, with neutral fallbacks scoped to the panel instead of :root.
+ */
+.m4p-pl,
+.m4p-dwb {
+  --m4p-row-bg: var(--bg, #fff);
+  --m4p-row-surface: var(--white, #fff);
+  --m4p-row-muted: var(--surface-muted, #f1f3f5);
+  --m4p-row-border: var(--border-soft, #e6eaee);
+  --m4p-row-text: var(--text, #0e141b);
+  --m4p-row-text-2: var(--text-2, #5d6b78);
+  --m4p-row-text-4: var(--text-4, #2b3540);
+  --m4p-row-accent: var(--accent, #0b54d6);
+  --m4p-row-accent-dark: var(--accent-dark, #0942a8);
+  --m4p-row-accent-wash: var(--accent-wash, #e8effc);
+  --m4p-row-font: var(--font-body);
+  --m4p-row-font-display: var(--font-display);
+  --m4p-row-font-mono: var(--font-mono, ui-monospace, monospace);
+  --m4p-row-medium: var(--fw-medium, 500);
+  --m4p-row-semibold: var(--fw-semibold, 600);
+  --m4p-row-snug: var(--lh-snug, 1.3);
+  --m4p-row-r-sm: var(--r-sm, 4px);
+  --m4p-row-r-md: var(--r-md, 6px);
+  --m4p-row-r-card: var(--r-card, 4px);
+  --m4p-row-control-h: var(--control-h-sm, 40px);
+
+  color: var(--m4p-row-text);
+  font-family: var(--m4p-row-font);
+}
+
+.m4p-pl a,
+.m4p-dwb a { color: inherit; }
+.m4p-pl :is(a, button, input):focus-visible,
+.m4p-dwb :is(a, button, input):focus-visible { outline: 2px solid var(--m4p-row-accent); outline-offset: 2px; }
+
+.m4p-pl { display: grid; gap: 16px; }
+
+.m4p-pl__row {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 24px 28px;
+  align-items: start;
+}
+
+.m4p-pl > .m4p-pl__row + .m4p-pl__row { padding-top: 20px; border-top: 1px solid var(--m4p-row-border); }
+.m4p-pl__row--inner { gap: 20px; }
+.m4p-pl__col { display: grid; gap: 20px; align-content: start; min-width: 0; }
+
+.m4p-col--span-1 { grid-column: span 1; }
+.m4p-col--span-2 { grid-column: span 2; }
+.m4p-col--span-3 { grid-column: span 3; }
+.m4p-col--span-4 { grid-column: span 4; }
+.m4p-col--span-5 { grid-column: span 5; }
+.m4p-col--span-6 { grid-column: span 6; }
+.m4p-col--span-7 { grid-column: span 7; }
+.m4p-col--span-8 { grid-column: span 8; }
+.m4p-col--span-9 { grid-column: span 9; }
+.m4p-col--span-10 { grid-column: span 10; }
+.m4p-col--span-11 { grid-column: span 11; }
+.m4p-col--span-12 { grid-column: span 12; }
+
+/* Blocks */
+.m4p-b { display: grid; gap: 10px; align-content: start; min-width: 0; }
+.m4p-b--tree { gap: 16px; }
+
+.m4p-b__h {
+  margin: 0;
+  color: var(--m4p-row-text);
+  font-weight: var(--m4p-row-semibold);
+  font-size: 15px;
+  line-height: var(--m4p-row-snug);
+}
+
+.m4p-b__list { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+
+.m4p-b__list a {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 32px;
+  color: var(--m4p-row-text-4);
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.m4p-b__list a:hover { color: var(--m4p-row-accent); text-decoration: underline; text-underline-offset: 3px; }
+.m4p-b__list svg { flex: none; width: 18px; height: 18px; color: var(--m4p-row-accent); }
+.m4p-b__list a > span { display: grid; line-height: var(--m4p-row-snug); }
+.m4p-b__list small { color: var(--m4p-row-text-2); font-size: 12.5px; }
+
+.m4p-b__brands {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.m4p-b__brands a {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  padding: 8px;
+  border: 1px solid var(--m4p-row-border);
+  border-radius: var(--m4p-row-r-md);
+  background: var(--m4p-row-surface);
+  color: var(--m4p-row-text-4);
+  font-size: 13px;
+  font-weight: var(--m4p-row-medium);
+  line-height: var(--m4p-row-snug);
+  text-align: center;
+  text-decoration: none;
+  transition: border-color 0.15s;
+}
+
+.m4p-b__brands a:hover { border-color: var(--m4p-row-accent); }
+.m4p-b__brands picture { display: contents; }
+.m4p-b__brands img { width: 100%; height: 100%; object-fit: contain; }
+
+.m4p-b--banner {
+  display: grid;
+  overflow: hidden;
+  border: 1px solid var(--m4p-row-border);
+  border-radius: var(--m4p-row-r-card);
+  background: var(--m4p-row-bg);
+  color: var(--m4p-row-text);
+  text-decoration: none;
+}
+
+.m4p-banner__img { display: block; background: var(--m4p-row-muted); }
+.m4p-banner__img img { display: block; width: 100%; height: auto; }
+.m4p-banner__body { display: grid; gap: 6px; padding: 14px 16px 16px; }
+.m4p-banner__title { font-weight: var(--m4p-row-semibold); font-size: 17px; font-family: var(--m4p-row-font-display); line-height: var(--m4p-row-snug); }
+.m4p-banner__text { color: var(--m4p-row-text-2); font-size: 14px; }
+.m4p-banner__cta { justify-self: start; color: var(--m4p-row-accent); font-weight: var(--m4p-row-semibold); font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
+a.m4p-b--banner:hover .m4p-banner__title { color: var(--m4p-row-accent); }
+
+.m4p-b__rich { color: var(--m4p-row-text-4); font-size: 14px; }
+.m4p-b__rich > :first-child { margin-top: 0; }
+.m4p-b__rich > :last-child { margin-bottom: 0; }
+.m4p-b__rich :is(p, ul, ol) { margin: 0 0 8px; }
+.m4p-b__rich :is(ul, ol) { padding-left: 18px; }
+.m4p-b__rich ul { list-style: disc; }
+.m4p-b__rich ol { list-style: decimal; }
+.m4p-b__rich a { color: var(--m4p-row-accent); text-decoration: underline; text-underline-offset: 3px; }
+
+.m4p-b--heading { gap: 0; }
+.m4p-b__title { margin: 0; font-weight: var(--m4p-row-semibold); font-size: 16px; font-family: var(--m4p-row-font-display); line-height: var(--m4p-row-snug); }
+.m4p-b--line { padding-bottom: 8px; border-bottom: 1px solid var(--m4p-row-border); }
+.m4p-b--line:not(:has(.m4p-b__title)) { padding-bottom: 0; }
+
+.m4p-mega__all {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--m4p-row-accent) !important;
+  font-weight: var(--m4p-row-semibold);
+  font-size: 18px;
+  font-family: var(--m4p-row-font-display);
+  line-height: normal;
+  text-decoration: none;
+}
+
+.m4p-mega__all span { color: var(--m4p-row-text-2); font-weight: 400; font-size: 14px; font-family: var(--m4p-row-font); line-height: normal; }
+.m4p-mega__all:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+.m4p-mega__groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 24px 28px;
+  align-content: start;
+}
+
+.m4p-mega__groups.m4p-tree--cols-1 { grid-template-columns: minmax(0, 1fr); }
+.m4p-mega__groups.m4p-tree--cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.m4p-mega__groups.m4p-tree--cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.m4p-mega__groups.m4p-tree--cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+.m4p-mg { display: grid; gap: 8px; align-content: start; }
+
+.m4p-mg__h {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-weight: var(--m4p-row-semibold);
+  text-decoration: none;
+}
+
+.m4p-mg__h > span { display: grid; line-height: var(--m4p-row-snug); }
+.m4p-mg__h small { color: var(--m4p-row-text-2); font-size: 12.5px; font-weight: 400; }
+a.m4p-mg__h:hover > span { color: var(--m4p-row-accent); text-decoration: underline; text-underline-offset: 3px; }
+
+.m4p-mg ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.m4p-mg ul a { color: var(--m4p-row-text-4); font-size: 14px; text-decoration: none; }
+.m4p-mg ul a:hover { color: var(--m4p-row-accent); text-decoration: underline; text-underline-offset: 3px; }
+
+/* Columns stack on a narrow screen */
+@media (max-width: 719px) {
+  .m4p-pl__row { gap: 16px; }
+  .m4p-pl__col[class*="m4p-col--span-"] { grid-column: 1 / -1; }
+  .m4p-mega__groups[class*="m4p-tree--cols-"] { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 16px; }
+}
+
+/* Blocks stacked in a phone drawer */
+.m4p-dwb { padding-top: 14px; border-top: 1px solid var(--m4p-row-border); font-size: 15px; }
+.m4p-dwb .m4p-b__list a { min-height: 44px; font-size: 15px; }
+.m4p-dwb .m4p-b__brands { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.m4p-dwb--heading { padding-top: 0; border-top: 0; }

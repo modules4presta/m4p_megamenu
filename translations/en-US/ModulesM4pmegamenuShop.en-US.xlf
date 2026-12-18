@@ -2,6 +2,10 @@
 <xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
   <file original="module" source-language="en-US" target-language="en-US" datatype="plaintext">
     <body>
+      <trans-unit id="b61541208db7fa7dba42c85224405911">
+        <source>Menu</source>
+        <target>Menu</target>
+      </trans-unit>
       <trans-unit id="35e2e30e486dd8b1595cc1458368e7b8">
         <source>Close the menu</source>
         <target>Close the menu</target>
@@ -14,25 +18,29 @@
         <source>Main menu</source>
         <target>Main menu</target>
       </trans-unit>
-      <trans-unit id="b61541208db7fa7dba42c85224405911">
-        <source>Menu</source>
-        <target>Menu</target>
-      </trans-unit>
       <trans-unit id="f7eca529310df7445ceb922db42707a4">
         <source>Open the panel</source>
         <target>Open the panel</target>
       </trans-unit>
-      <trans-unit id="855c3eca6c7aaef477b4f03e4699944d">
-        <source>Sections</source>
-        <target>Sections</target>
-      </trans-unit>
-      <trans-unit id="453d11d297e3318a9112039e9a41ef3d">
-        <source>See all</source>
-        <target>See all</target>
+      <trans-unit id="0557fa923dcee4d0f86b1409f5c2167f">
+        <source>Back</source>
+        <target>Back</target>
       </trans-unit>
       <trans-unit id="af1b98adf7f686b84cd0b443e022b7a0">
         <source>Categories</source>
         <target>Categories</target>
+      </trans-unit>
+      <trans-unit id="8bf10d3b2c69efaa92d5b5c55e0361fa">
+        <source>Show the whole category</source>
+        <target>Show the whole category</target>
+      </trans-unit>
+      <trans-unit id="01fcea8625686eebd9208c2011141e0f">
+        <source>Recommended product</source>
+        <target>Recommended product</target>
+      </trans-unit>
+      <trans-unit id="e4b0c9cfa88eed63a0836124b0afeb81">
+        <source>Recommended in this category</source>
+        <target>Recommended in this category</target>
       </trans-unit>
       <trans-unit id="ee1c9ea61c04ddfad47f47cd72c3f643">
         <source>%count% product</source>
@@ -46,49 +54,17 @@
         <source>%count% products, many</source>
         <target>%count% products</target>
       </trans-unit>
-      <trans-unit id="01fcea8625686eebd9208c2011141e0f">
-        <source>Recommended product</source>
-        <target>Recommended product</target>
+      <trans-unit id="03c2e7e41ffc181a4e84080b4710e81e">
+        <source>New</source>
+        <target>New</target>
       </trans-unit>
-      <trans-unit id="e4b0c9cfa88eed63a0836124b0afeb81">
-        <source>Recommended in this category</source>
-        <target>Recommended in this category</target>
+      <trans-unit id="f2cd171bd42220283b7a595c3ff2aaaf">
+        <source>Sale</source>
+        <target>Sale</target>
       </trans-unit>
-      <trans-unit id="40fa73c9d0083043c6576dd2b40511e4">
-        <source>net</source>
-        <target>net</target>
-      </trans-unit>
-      <trans-unit id="58d949771b2a49016259a9fb4fa7499e">
-        <source>gross</source>
-        <target>gross</target>
-      </trans-unit>
-      <trans-unit id="ad1dc80acc06cb722feada5f3c0d26ee">
-        <source>Price after logging in</source>
-        <target>Price after logging in</target>
-      </trans-unit>
-      <trans-unit id="1cfdf0e8d0c87a228c1f40d9bee7888b">
-        <source>Less</source>
-        <target>Less</target>
-      </trans-unit>
-      <trans-unit id="d3da97e2d9aee5c8fbe03156ad051c99">
-        <source>More</source>
-        <target>More</target>
-      </trans-unit>
-      <trans-unit id="41a3c2fb94f2621c43a97930dc9d7b14">
-        <source>Quantity: %product%</source>
-        <target>Quantity: %product%</target>
-      </trans-unit>
-      <trans-unit id="ec211f7c20af43e742bf2570c3cb84f9">
-        <source>Add</source>
-        <target>Add</target>
-      </trans-unit>
-      <trans-unit id="0557fa923dcee4d0f86b1409f5c2167f">
-        <source>Back</source>
-        <target>Back</target>
-      </trans-unit>
-      <trans-unit id="8bf10d3b2c69efaa92d5b5c55e0361fa">
-        <source>Show the whole category</source>
-        <target>Show the whole category</target>
+      <trans-unit id="4194726ee334e1085d93e002837b73f0">
+        <source>Hot</source>
+        <target>Hot</target>
       </trans-unit>
     </body>
   </file>

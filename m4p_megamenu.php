@@ -18,6 +18,7 @@ require_once __DIR__ . '/classes/M4pMegaMenuIcons.php';
 require_once __DIR__ . '/classes/M4pMenuSchema.php';
 require_once __DIR__ . '/classes/M4pSettings.php';
 require_once __DIR__ . '/classes/M4pMenuRender.php';
+require_once __DIR__ . '/classes/M4pMenuExtensions.php';
 
 class M4p_MegaMenu extends Module implements WidgetInterface
 {
@@ -37,13 +38,27 @@ class M4p_MegaMenu extends Module implements WidgetInterface
         'Product' => [M4pMenuItem::TYPE_PRODUCT],
     ];
 
+    /** Panel blocks that show each kind of object, for the same object changes. */
+    private const WATCHED_BLOCKS = [
+        'Category' => ['category_tree', 'brands'],
+        'CMS' => ['info_pages'],
+        'CMSCategory' => ['info_pages'],
+        'Manufacturer' => ['brands'],
+        'Supplier' => [],
+        'Product' => [],
+    ];
+
     /**
-     * Hooks the module offers to other modules: one to change the menu before
-     * it is stored, one to put a block inside a panel.
+     * Hooks the module offers to other modules: to change the menu before it is
+     * stored, to put a block inside a panel, to draw panel block types and to add
+     * to the menu editor.
      */
     public const CUSTOM_HOOKS = [
         'actionM4pMenuPayload' => 'M4P Mega Menu: menu data',
         'displayM4pMenuPanelZone' => 'M4P Mega Menu: block inside a panel',
+        M4pMenuExtensions::HOOK_BLOCK_TYPES => 'M4P Mega Menu: panel block types',
+        M4pMenuExtensions::HOOK_EDITOR => 'M4P Mega Menu: menu editor',
+        M4pMenuExtensions::HOOK_TOOLS => 'M4P Mega Menu: tools',
     ];
 
     /** Whether the menu was already drawn on this request. */
@@ -98,7 +113,7 @@ class M4p_MegaMenu extends Module implements WidgetInterface
     {
         $this->name = 'm4p_megamenu';
         $this->tab = 'front_office_features';
-        $this->version = '2.5.0';
+        $this->version = '3.0.0';
         $this->author = 'Modules4Presta';
         $this->need_instance = 0;
         $this->ps_versions_compliancy = ['min' => '1.7.6.0', 'max' => _PS_VERSION_];
@@ -108,7 +123,7 @@ class M4p_MegaMenu extends Module implements WidgetInterface
 
         $this->displayName = $this->trans('M4P Menu and mega menu', [], 'Modules.M4pmegamenu.Admin');
         $this->description = $this->trans(
-            'Builds the whole shop menu: entries from categories, CMS pages, brands, suppliers and links, with mega panels, a promo block and a mobile drawer.',
+            'Builds the whole shop menu: entries from categories, CMS pages, brands, suppliers and links, with mega panels made of rows, columns and blocks, and a mobile drawer.',
             [],
             'Modules.M4pmegamenu.Admin',
         );
@@ -142,15 +157,58 @@ class M4p_MegaMenu extends Module implements WidgetInterface
         if (!in_array(Configuration::get(self::CFG_STYLE), self::STYLES, true)) {
             Configuration::updateGlobalValue(self::CFG_STYLE, self::STYLE_BAR);
         }
-        Configuration::updateGlobalValue(M4pMenuRender::CFG_FEATURE_PACK, 0);
-        Configuration::updateGlobalValue(M4pMenuRender::CFG_FEATURE_UNIT, 0);
 
         require_once __DIR__ . '/classes/M4pMenuSeed.php';
         foreach (Shop::getShops(false, null, true) as $idShop) {
             M4pMenuSeed::run((int) $idShop);
         }
 
+        return $this->installPanelLayouts();
+    }
+
+    /**
+     * Starting panel templates of every shop, and layouts for panels that have none yet.
+     *
+     * @return bool
+     */
+    public function installPanelLayouts(): bool
+    {
+        require_once __DIR__ . '/classes/M4pMenuTemplate.php';
+        require_once __DIR__ . '/classes/M4pPanelMigrate.php';
+
+        if (!$this->registerHook(array_merge(self::objectHooks(), ['actionProductUpdate']), array_map('intval', Shop::getShops(false, null, true)))) {
+            return false;
+        }
+
+        $rowStyle = Configuration::get(self::CFG_STYLE) === self::STYLE_ROW;
+        foreach (Shop::getShops(false, null, true) as $idShop) {
+            if (!M4pMenuTemplate::seedStarters((int) $idShop)) {
+                return false;
+            }
+            M4pPanelMigrate::run((int) $idShop, $rowStyle);
+            M4pPanelMigrate::children((int) $idShop);
+            M4pMenuRender::flush((int) $idShop);
+        }
+
         return true;
+    }
+
+    /**
+     * Names of the starting templates in the employee's language, shown while a template keeps its empty stored name.
+     *
+     * @return array<string, string> template code => name
+     */
+    public function starterTemplateNames(): array
+    {
+        require_once __DIR__ . '/classes/M4pMenuTemplate.php';
+
+        return [
+            M4pMenuTemplate::CATEGORY_FEATURED => $this->trans('Category with a recommended product', [], 'Modules.M4pmegamenu.Admin'),
+            M4pMenuTemplate::CATEGORY_BRANDS => $this->trans('Category with brands', [], 'Modules.M4pmegamenu.Admin'),
+            M4pMenuTemplate::LINK_LIST => $this->trans('List of links', [], 'Modules.M4pmegamenu.Admin'),
+            M4pMenuTemplate::BANNER_LINKS => $this->trans('Banner and links', [], 'Modules.M4pmegamenu.Admin'),
+            M4pMenuTemplate::HELP_CONTACT => $this->trans('Help and contact', [], 'Modules.M4pmegamenu.Admin'),
+        ];
     }
 
     public function uninstall(): bool
@@ -159,14 +217,18 @@ class M4p_MegaMenu extends Module implements WidgetInterface
             return false;
         }
 
+        require_once __DIR__ . '/classes/M4pMenuImport.php';
+        if (!M4pMenuImport::rehook()) {
+            PrestaShopLogger::addLog('m4p_megamenu: ps_mainmenu could not be put back on its hooks', 2);
+        }
+        Configuration::deleteByName(M4pMenuImport::CFG_UNHOOKED);
         Configuration::deleteByName(self::CFG);
         Configuration::deleteByName(self::CFG_MODE);
 
         foreach (
             [self::CFG_HOOK, self::CFG_OPEN_DELAY, self::CFG_CLOSE_DELAY,
             self::CFG_TRIGGER, self::CFG_ANIM, self::CFG_ALIGN, self::CFG_BAR_POSITION,
-            M4pMenuRender::CFG_CATEGORY_LEAD, M4pMenuRender::CFG_PRODUCT_LEAD, self::CFG_STYLE,
-            M4pMenuRender::CFG_FEATURE_PACK, M4pMenuRender::CFG_FEATURE_UNIT] as $key
+            M4pMenuRender::CFG_CATEGORY_LEAD, M4pMenuRender::CFG_PRODUCT_LEAD, self::CFG_STYLE] as $key
         ) {
             Configuration::deleteByName($key);
         }
@@ -207,7 +269,7 @@ class M4p_MegaMenu extends Module implements WidgetInterface
         ];
     }
 
-    /** Back-office configuration page. */
+    /** The module list's "Configure" opens the "Look and behaviour" tab of the menu page. */
     public function getContent(): string
     {
         if (Shop::isFeatureActive() && Shop::getContext() !== Shop::CONTEXT_SHOP) {
@@ -218,12 +280,10 @@ class M4p_MegaMenu extends Module implements WidgetInterface
             ));
         }
 
-        $output = $this->processMenuActions();
+        $this->installTab();
+        Tools::redirectAdmin($this->context->link->getAdminLink(self::TAB_CLASS) . '#tab=m4p-megamenu-tab-settings');
 
-        $this->context->controller->addCSS($this->_path . 'views/css/admin.css');
-        $this->context->smarty->assign(['m4p_mm_status' => $this->menuStatus()]);
-
-        return $output . $this->display(__FILE__, 'views/templates/admin/configure.tpl');
+        return '';
     }
 
     /**
@@ -248,107 +308,154 @@ class M4p_MegaMenu extends Module implements WidgetInterface
      */
     private function hooks(): array
     {
-        return array_merge(['actionFrontControllerSetMedia'], self::CACHE_HOOKS, self::MOUNTS, self::objectHooks());
+        return array_merge(['actionFrontControllerSetMedia'], self::CACHE_HOOKS, self::MOUNTS, self::objectHooks(), ['actionProductUpdate']);
     }
 
     public function hookActionClearCompileCache(): void
     {
-        M4pMenuRender::flush();
+        $this->flushAfterCacheClear();
     }
 
     public function hookActionClearSf2Cache(): void
     {
-        M4pMenuRender::flush();
+        $this->flushAfterCacheClear();
+    }
+
+    private function flushAfterCacheClear(): void
+    {
+        // Uninstalling clears the Symfony cache after the tables are dropped, and this hook still runs then.
+        if (M4pMenuSchema::isInstalled()) {
+            M4pMenuRender::flush();
+        }
     }
 
     public function hookActionObjectCategoryAddAfter(): void
     {
-        M4pMenuRender::flushForTypes(self::WATCHED['Category']);
+        $this->flushFor('Category');
     }
 
     public function hookActionObjectCategoryUpdateAfter(): void
     {
-        M4pMenuRender::flushForTypes(self::WATCHED['Category']);
+        $this->flushFor('Category');
     }
 
     public function hookActionObjectCategoryDeleteAfter(): void
     {
-        M4pMenuRender::flushForTypes(self::WATCHED['Category']);
+        $this->flushFor('Category');
     }
 
     public function hookActionObjectCMSAddAfter(): void
     {
-        M4pMenuRender::flushForTypes(self::WATCHED['CMS']);
+        $this->flushFor('CMS');
     }
 
     public function hookActionObjectCMSUpdateAfter(): void
     {
-        M4pMenuRender::flushForTypes(self::WATCHED['CMS']);
+        $this->flushFor('CMS');
     }
 
     public function hookActionObjectCMSDeleteAfter(): void
     {
-        M4pMenuRender::flushForTypes(self::WATCHED['CMS']);
+        $this->flushFor('CMS');
     }
 
     public function hookActionObjectCMSCategoryAddAfter(): void
     {
-        M4pMenuRender::flushForTypes(self::WATCHED['CMSCategory']);
+        $this->flushFor('CMSCategory');
     }
 
     public function hookActionObjectCMSCategoryUpdateAfter(): void
     {
-        M4pMenuRender::flushForTypes(self::WATCHED['CMSCategory']);
+        $this->flushFor('CMSCategory');
     }
 
     public function hookActionObjectCMSCategoryDeleteAfter(): void
     {
-        M4pMenuRender::flushForTypes(self::WATCHED['CMSCategory']);
+        $this->flushFor('CMSCategory');
     }
 
     public function hookActionObjectManufacturerAddAfter(): void
     {
-        M4pMenuRender::flushForTypes(self::WATCHED['Manufacturer']);
+        $this->flushFor('Manufacturer');
     }
 
     public function hookActionObjectManufacturerUpdateAfter(): void
     {
-        M4pMenuRender::flushForTypes(self::WATCHED['Manufacturer']);
+        $this->flushFor('Manufacturer');
     }
 
     public function hookActionObjectManufacturerDeleteAfter(): void
     {
-        M4pMenuRender::flushForTypes(self::WATCHED['Manufacturer']);
+        $this->flushFor('Manufacturer');
     }
 
     public function hookActionObjectSupplierAddAfter(): void
     {
-        M4pMenuRender::flushForTypes(self::WATCHED['Supplier']);
+        $this->flushFor('Supplier');
     }
 
     public function hookActionObjectSupplierUpdateAfter(): void
     {
-        M4pMenuRender::flushForTypes(self::WATCHED['Supplier']);
+        $this->flushFor('Supplier');
     }
 
     public function hookActionObjectSupplierDeleteAfter(): void
     {
-        M4pMenuRender::flushForTypes(self::WATCHED['Supplier']);
+        $this->flushFor('Supplier');
     }
 
-    public function hookActionObjectProductAddAfter(): void
+    /**
+     * @param array<string, mixed> $params
+     */
+    public function hookActionObjectProductAddAfter(array $params): void
+    {
+        $this->flushFor('Product');
+    }
+
+    /**
+     * @param array<string, mixed> $params
+     */
+    public function hookActionObjectProductUpdateAfter(array $params): void
+    {
+        $this->flushFor('Product');
+    }
+
+    /**
+     * @param array<string, mixed> $params
+     */
+    public function hookActionObjectProductDeleteAfter(array $params): void
+    {
+        $this->flushFor('Product');
+    }
+
+    /**
+     * A product's categories, position or fields changed outside the product object hooks.
+     *
+     * @param array<string, mixed> $params
+     */
+    public function hookActionProductUpdate(array $params): void
     {
         M4pMenuRender::flushForProducts();
     }
 
-    public function hookActionObjectProductUpdateAfter(): void
+    /**
+     * Empties the menu cache after a change of an object of this class, when the menu shows such objects.
+     *
+     * @param string $class key of WATCHED
+     *
+     * @return void
+     */
+    private function flushFor(string $class): void
     {
-        M4pMenuRender::flushForProducts();
-    }
+        if ($class === 'Product') {
+            M4pMenuRender::flushForProducts();
 
-    public function hookActionObjectProductDeleteAfter(): void
-    {
-        M4pMenuRender::flushForProducts();
+            return;
+        }
+        M4pMenuRender::flushForTypes(self::WATCHED[$class]);
+        if (self::WATCHED_BLOCKS[$class] !== []) {
+            M4pMenuRender::flushForBlocks(self::WATCHED_BLOCKS[$class]);
+        }
     }
 
     /**
@@ -419,238 +526,18 @@ class M4p_MegaMenu extends Module implements WidgetInterface
     }
 
     /**
-     * Runs the menu actions of the configuration page: filling the menu from
-     * ps_mainmenu or from the configuration this module used before, and taking
-     * ps_mainmenu off the storefront.
+     * Adds whatever an installed copy may be missing: the tables, the hooks and the back-office page. Needed on a
+     * shop whose files were replaced without the version changing, which is how a module under development arrives.
      *
-     * @return string
+     * @return bool
      */
-    private function processMenuActions(): string
-    {
-        if (Tools::isSubmit('m4p_mm_settings')) {
-            return $this->saveMenuSettings();
-        }
-
-        if (Tools::isSubmit('m4p_mm_repair')) {
-            return $this->repairInstall();
-        }
-
-        $actions = ['m4p_mm_import', 'm4p_mm_migrate', 'm4p_mm_unhook'];
-        $action = '';
-        foreach ($actions as $candidate) {
-            if (Tools::isSubmit($candidate)) {
-                $action = $candidate;
-                break;
-            }
-        }
-
-        if ($action === '') {
-            return '';
-        }
-
-        if (!M4pMenuSchema::isInstalled()) {
-            return $this->displayWarning($this->trans(
-                'The menu tables are missing. Add them first with the button above.',
-                [],
-                'Modules.M4pmegamenu.Admin',
-            ));
-        }
-
-        if (!Tools::getValue('m4p_mm_confirm')) {
-            return $this->displayWarning($this->trans(
-                'Tick the confirmation box: these actions replace the menu of this shop.',
-                [],
-                'Modules.M4pmegamenu.Admin',
-            ));
-        }
-
-        require_once __DIR__ . '/classes/M4pMenuImport.php';
-        require_once __DIR__ . '/classes/M4pMenuMigrate.php';
-
-        $idShop = (int) $this->context->shop->id;
-
-        if ($action === 'm4p_mm_unhook') {
-            if (Configuration::get(self::CFG_MODE) !== self::MODE_MENU) {
-                return $this->displayWarning($this->trans(
-                    'Switch the module to drawing the menu first, or the storefront would be left without one.',
-                    [],
-                    'Modules.M4pmegamenu.Admin',
-                ));
-            }
-
-            return M4pMenuImport::unhook($idShop)
-                ? $this->displayConfirmation($this->trans(
-                    'ps_mainmenu no longer draws the menu. It stays installed, so putting it back is one click away.',
-                    [],
-                    'Modules.M4pmegamenu.Admin',
-                ))
-                : $this->displayError($this->trans(
-                    'ps_mainmenu could not be taken off its hooks.',
-                    [],
-                    'Modules.M4pmegamenu.Admin',
-                ));
-        }
-
-        if ($action === 'm4p_mm_import') {
-            $report = M4pMenuImport::run($idShop, true);
-            $output = $this->displayConfirmation(sprintf(
-                $this->trans('Menu filled from ps_mainmenu: %d entries.', [], 'Modules.M4pmegamenu.Admin'),
-                count($report['created']),
-            ));
-
-            foreach ($report['skipped'] as $skipped) {
-                $output .= $this->displayWarning(sprintf(
-                    $this->trans('Entry %s was left out (%s).', [], 'Modules.M4pmegamenu.Admin'),
-                    $skipped['entry'],
-                    $skipped['reason'],
-                ));
-            }
-
-            return $output;
-        }
-
-        $config = $this->getConfig();
-        if ($config['enabled'] === []) {
-            return $this->displayWarning($this->trans(
-                'There is no panel from the earlier version to move, so the menu was left as it is.',
-                [],
-                'Modules.M4pmegamenu.Admin',
-            ));
-        }
-
-        $report = M4pMenuMigrate::fromJson($idShop, $config, true);
-
-        return $this->displayConfirmation(sprintf(
-            $this->trans(
-                'Panels moved into the menu: %1$d entries, %2$d columns, %3$d links, %4$d promo blocks.',
-                [],
-                'Modules.M4pmegamenu.Admin',
-            ),
-            $report['items'],
-            $report['columns'],
-            $report['links'],
-            $report['zones'],
-        ));
-    }
-
-    /**
-     * Adds whatever an installed copy may be missing: the tables, the hooks and
-     * the back-office page. Needed on a shop whose files were replaced without
-     * the version changing, which is how a module under development arrives.
-     *
-     * @return string
-     */
-    private function repairInstall(): string
+    public function repair(): bool
     {
         $schema = M4pMenuSchema::install();
         $hooks = $this->registerHook($this->hooks()) && $this->installCustomHooks();
         $tab = $this->installTab();
 
-        if ($schema && $hooks && $tab) {
-            return $this->displayConfirmation($this->trans(
-                'Tables, hooks and the back-office page are in place.',
-                [],
-                'Modules.M4pmegamenu.Admin',
-            ));
-        }
-
-        return $this->displayError($this->trans(
-            'Part of the installation could not be completed. Check the shop logs.',
-            [],
-            'Modules.M4pmegamenu.Admin',
-        ));
-    }
-
-    /**
-     * Stores the role of the module and how the menu behaves on the storefront.
-     *
-     * @return string
-     */
-    private function saveMenuSettings(): string
-    {
-        // Only one of the two roles is stored; anything else leaves the current one.
-        $mode = (string) Tools::getValue('m4p_mode');
-        if (in_array($mode, [self::MODE_MENU, self::MODE_DATA], true)) {
-            Configuration::updateValue(self::CFG_MODE, $mode);
-        }
-
-        $hook = (string) Tools::getValue('m4p_hook');
-        Configuration::updateValue(self::CFG_HOOK, in_array($hook, self::MOUNTS, true) ? $hook : 'displayTop');
-
-        Configuration::updateValue(self::CFG_OPEN_DELAY, min(2000, max(0, (int) Tools::getValue('m4p_open_delay'))));
-        Configuration::updateValue(M4pMenuRender::CFG_FEATURE_PACK, max(0, (int) Tools::getValue('m4p_feature_pack')));
-        Configuration::updateValue(M4pMenuRender::CFG_FEATURE_UNIT, max(0, (int) Tools::getValue('m4p_feature_unit')));
-        Configuration::updateValue(self::CFG_CLOSE_DELAY, min(2000, max(0, (int) Tools::getValue('m4p_close_delay'))));
-
-        foreach (
-            [
-            self::CFG_TRIGGER => [Tools::getValue('m4p_trigger'), self::TRIGGERS, 'hover'],
-            self::CFG_ANIM => [Tools::getValue('m4p_anim'), self::ANIMATIONS, 'fade'],
-            self::CFG_ALIGN => [Tools::getValue('m4p_align'), self::ALIGNMENTS, 'entry'],
-            self::CFG_BAR_POSITION => [Tools::getValue('m4p_bar_position'), self::BAR_POSITIONS, 'content'],
-            self::CFG_STYLE => [Tools::getValue('m4p_style'), self::STYLES, self::STYLE_BAR],
-            M4pMenuRender::CFG_CATEGORY_LEAD => [
-                Tools::getValue('m4p_cat_lead'),
-                M4pMenuRender::CATEGORY_LEADS,
-                '',
-            ],
-            M4pMenuRender::CFG_PRODUCT_LEAD => [
-                Tools::getValue('m4p_product_lead'),
-                M4pMenuRender::PRODUCT_LEADS,
-                '',
-            ],
-            ] as $key => $rule
-        ) {
-            [$value, $allowed, $fallback] = $rule;
-            Configuration::updateValue($key, in_array((string) $value, $allowed, true) ? (string) $value : $fallback);
-        }
-
-        M4pMenuRender::flush((int) $this->context->shop->id);
-
-        return $this->displayConfirmation($this->trans('Settings saved.', [], 'Modules.M4pmegamenu.Admin'));
-    }
-
-    /**
-     * What the configuration page shows about the state of the menu.
-     *
-     * @return array<string, mixed>
-     */
-    private function menuStatus(): array
-    {
-        require_once __DIR__ . '/classes/M4pMenuImport.php';
-
-        $idShop = (int) $this->context->shop->id;
-
-        $idTab = (int) Tab::getIdFromClassName(self::TAB_CLASS);
-        $schema = M4pMenuSchema::isInstalled();
-
-        return [
-            'schema' => $schema,
-            'editor' => $idTab > 0 ? $this->context->link->getAdminLink(self::TAB_CLASS) : '',
-            'mode' => (string) Configuration::get(self::CFG_MODE),
-            'hook' => $this->setting(self::CFG_HOOK, self::MOUNTS, 'displayTop'),
-            'mounts' => self::MOUNTS,
-            'open_delay' => (int) Configuration::get(self::CFG_OPEN_DELAY),
-            'close_delay' => (int) Configuration::get(self::CFG_CLOSE_DELAY),
-            'trigger' => $this->setting(self::CFG_TRIGGER, self::TRIGGERS, 'hover'),
-            'anim' => $this->setting(self::CFG_ANIM, self::ANIMATIONS, 'fade'),
-            'align' => $this->setting(self::CFG_ALIGN, self::ALIGNMENTS, 'entry'),
-            'bar_position' => $this->setting(self::CFG_BAR_POSITION, self::BAR_POSITIONS, 'content'),
-            'style' => $this->style(),
-            'feature_pack' => (int) Configuration::get(M4pMenuRender::CFG_FEATURE_PACK),
-            'feature_unit' => (int) Configuration::get(M4pMenuRender::CFG_FEATURE_UNIT),
-            'features' => Feature::getFeatures((int) $this->context->language->id),
-            'cat_lead' => $this->setting(M4pMenuRender::CFG_CATEGORY_LEAD, M4pMenuRender::CATEGORY_LEADS, ''),
-            'product_lead' => $this->setting(M4pMenuRender::CFG_PRODUCT_LEAD, M4pMenuRender::PRODUCT_LEADS, ''),
-            'items' => $schema
-                ? (int) Db::getInstance()->getValue(
-                    'SELECT COUNT(*) FROM `' . _DB_PREFIX_ . 'm4p_menu_item` WHERE `id_shop` = ' . $idShop,
-                )
-                : 0,
-            'mainmenu' => M4pMenuImport::isAvailable(),
-            'hooks' => implode(', ', M4pMenuImport::hooksInUse()),
-            'entries' => count(M4pMenuImport::entries($idShop)),
-        ];
+        return $schema && $hooks && $tab;
     }
 
     /**
@@ -752,7 +639,7 @@ class M4p_MegaMenu extends Module implements WidgetInterface
         }
 
         $this->context->smarty->assign([
-            'm4p_menu' => $menu,
+            'm4p_menu' => $this->forView($menu),
             'm4p_open_delay' => (int) Configuration::get(self::CFG_OPEN_DELAY),
             'm4p_close_delay' => (int) Configuration::get(self::CFG_CLOSE_DELAY),
             'm4p_trigger' => $this->setting(self::CFG_TRIGGER, self::TRIGGERS, 'hover'),
@@ -776,24 +663,74 @@ class M4p_MegaMenu extends Module implements WidgetInterface
      */
     private function renderRow(array $menu): string
     {
-        $showPromo = (bool) M4pSettings::get('MEGA_PROMO', 1);
-        foreach ($menu as $i => $entry) {
-            $menu[$i]['product'] = $showPromo && !empty($entry['product'])
-                ? $this->withPrice($entry['product'])
-                : null;
-        }
-
         $this->context->smarty->assign([
-            'm4p_menu' => $menu,
+            'm4p_menu' => $this->forView($menu),
             'm4p_scrim' => (bool) M4pSettings::get('HEADER_SCRIM', 1),
             'm4p_open_delay' => (int) Configuration::get(self::CFG_OPEN_DELAY),
             'm4p_close_delay' => (int) Configuration::get(self::CFG_CLOSE_DELAY),
-            'm4p_login_url' => $this->context->link->getPageLink('authentication'),
-            'm4p_cart_url' => $this->context->link->getPageLink('cart'),
-            'm4p_static_token' => Tools::getToken(false),
         ]);
 
         return $this->fetch('module:m4p_megamenu/views/templates/front/row.tpl');
+    }
+
+    /**
+     * The cached menu with what depends on the visitor, filled by the module
+     * drawing each add-on block type. A panel also gets `blocks`, all its
+     * blocks in reading order, for the phone drawer.
+     *
+     * @param array<int, array<string, mixed>> $menu
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private function forView(array $menu): array
+    {
+        static $done = null;
+        if ($done !== null) {
+            return $done;
+        }
+
+        $byType = [];
+        foreach ($menu as $i => $entry) {
+            foreach (M4pPanelLayout::blocks($entry['panel'] ?? null) as $block) {
+                if (M4pMenuExtensions::blockType($block['type']) !== null) {
+                    $byType[$block['type']][$i . ':' . $block['uid']] = $block;
+                }
+            }
+        }
+        $shown = [];
+        foreach ($byType as $type => $blocks) {
+            $handler = M4pMenuExtensions::blockType($type);
+            $shown[$type] = $handler->view($blocks, $this->context);
+            $template = $handler->template();
+            foreach ($shown[$type] as $key => $block) {
+                if ($block !== null) {
+                    $shown[$type][$key]['tpl'] = $template;
+                }
+            }
+        }
+
+        foreach ($menu as $i => $entry) {
+            if (empty($entry['panel'])) {
+                continue;
+            }
+            $panel = M4pPanelLayout::mapBlocks($entry['panel'], function (array $block) use ($i, $shown): ?array {
+                if (isset($shown[$block['type']])) {
+                    return $shown[$block['type']][$i . ':' . $block['uid']] ?? null;
+                }
+                if ($block['type'] === 'text') {
+                    $block['html'] = M4pRichText::clean($block['html']);
+                }
+                foreach (M4pMenuExtensions::extenders($block['type']) as $extender) {
+                    $block['tpl'] = $extender->template($block) ?? ($block['tpl'] ?? null);
+                }
+
+                return $block;
+            });
+            $panel['blocks'] = M4pPanelLayout::blocks($panel);
+            $menu[$i]['panel'] = $panel;
+        }
+
+        return $done = $menu;
     }
 
     /**
@@ -822,58 +759,9 @@ class M4p_MegaMenu extends Module implements WidgetInterface
             return '';
         }
 
-        $this->context->smarty->assign(['m4p_menu' => $menu]);
+        $this->context->smarty->assign(['m4p_menu' => $this->forView($menu)]);
 
         return $this->fetch('module:m4p_megamenu/views/templates/front/' . ($variant === 'drawer' ? 'row-drawer.tpl' : 'row-drawer-levels.tpl'));
-    }
-
-    /**
-     * The recommended product with what depends on the visitor: its price, and
-     * whether it can go to the cart from the panel.
-     *
-     * @param array<string, mixed> $product
-     *
-     * @return array<string, mixed>
-     */
-    private function withPrice(array $product): array
-    {
-        $customer = $this->context->customer;
-        $group = Group::getCurrent();
-        $showPrice = $this->visitorSeesPrices() && !Configuration::isCatalogMode() && (bool) $group->show_prices;
-
-        $product['show_price'] = $showPrice;
-        $product['price'] = '';
-        $product['tax_excluded'] = true;
-        $product['can_add'] = false;
-
-        if (!$showPrice) {
-            return $product;
-        }
-
-        $id = (int) $product['id'];
-        $taxExcluded = Product::getTaxCalculationMethod((int) $customer->id) === PS_TAX_EXC;
-        $amount = Product::getPriceStatic($id, !$taxExcluded, null, 6, null, false, true, (int) $product['minimal_quantity']);
-
-        $product['price'] = Tools::getContextLocale($this->context)->formatPrice(
-            (float) $amount,
-            $this->context->currency->iso_code,
-        );
-        $product['tax_excluded'] = $taxExcluded;
-        $product['can_add'] = !empty($product['available_for_order'])
-            && (StockAvailable::getQuantityAvailableByProduct($id) > 0
-                || Product::isAvailableWhenOutOfStock(StockAvailable::outOfStock($id)));
-
-        return $product;
-    }
-
-    /** Prices for this visitor: by the m4p_core "Sales model" when it runs, otherwise by the customer group alone. */
-    private function visitorSeesPrices(): bool
-    {
-        if (Module::isEnabled('m4p_core') && Module::getInstanceByName('m4p_core') && class_exists('M4pCoreShopMode')) {
-            return M4pCoreShopMode::showsPrices($this->context);
-        }
-
-        return true;
     }
 
     private function style(): string
@@ -914,11 +802,13 @@ class M4p_MegaMenu extends Module implements WidgetInterface
     public function hookActionFrontControllerSetMedia(): void
     {
         if (Configuration::get(self::CFG_MODE) === self::MODE_MENU) {
-            $this->context->controller->registerStylesheet(
-                'm4p-menu-drawer',
-                'modules/' . $this->name . '/views/css/drawer.css',
-                ['media' => 'all', 'priority' => 100, 'version' => (string) @filemtime(__DIR__ . '/views/css/drawer.css')],
-            );
+            foreach (['panel', 'drawer'] as $sheet) {
+                $this->context->controller->registerStylesheet(
+                    'm4p-menu-' . $sheet,
+                    'modules/' . $this->name . '/views/css/' . $sheet . '.css',
+                    ['media' => 'all', 'priority' => 100, 'version' => (string) @filemtime(__DIR__ . '/views/css/' . $sheet . '.css')],
+                );
+            }
         }
 
         if (Configuration::get(self::CFG_MODE) === self::MODE_MENU && $this->style() === self::STYLE_ROW) {
@@ -940,7 +830,7 @@ class M4p_MegaMenu extends Module implements WidgetInterface
             $this->context->controller->registerStylesheet(
                 'm4p-menu',
                 'modules/' . $this->name . '/views/css/menu.css',
-                ['media' => 'all', 'priority' => 100],
+                ['media' => 'all', 'priority' => 100, 'version' => (string) @filemtime(__DIR__ . '/views/css/menu.css')],
             );
             // Head with defer, not bottom: a theme that renders only
             // $javascript.head drops a script registered at the bottom without
@@ -948,7 +838,7 @@ class M4p_MegaMenu extends Module implements WidgetInterface
             $this->context->controller->registerJavascript(
                 'm4p-menu',
                 'modules/' . $this->name . '/views/js/menu.js',
-                ['position' => 'head', 'priority' => 100, 'attribute' => 'defer'],
+                ['position' => 'head', 'priority' => 100, 'attribute' => 'defer', 'version' => (string) @filemtime(__DIR__ . '/views/js/menu.js')],
             );
 
             return;

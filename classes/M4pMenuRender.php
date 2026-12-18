@@ -14,20 +14,26 @@ if (!defined('_PS_VERSION_')) {
 
 require_once __DIR__ . '/M4pMenuItem.php';
 require_once __DIR__ . '/M4pMegaMenuIcons.php';
+require_once __DIR__ . '/M4pPanelRender.php';
 
 /**
  * Builds the menu a storefront page renders: the stored tree with the labels and
  * addresses of its objects resolved, entries a visitor may not see left out, and
  * the result kept in a table so a page view costs one read.
  *
- * The number of queries does not depend on how large the menu is: items, groups
- * and promo blocks come in one query each, and so does every object type the
- * menu points at.
+ * The number of queries does not depend on how large the menu is: items and groups
+ * come in one query each, and so does every object type the menu points at.
  */
 class M4pMenuRender
 {
     /** Bumped when the shape below changes, so stored payloads are not reused. */
-    public const VERSION = 4;
+    public const VERSION = 6;
+
+    /** A stored menu is built again after this many seconds: new products, sales and best sellers change without an object hook. */
+    public const TTL = 21600;
+
+    /** Seconds a stored menu still serves after a product change. */
+    public const PRODUCT_GRACE = 60;
 
     /** Which catalogue field fills the subtitle of an entry in a panel. */
     public const CFG_CATEGORY_LEAD = 'M4P_MEGAMENU_CAT_LEAD';
@@ -36,10 +42,6 @@ class M4pMenuRender
     /** An empty value leaves the subtitle to what the editor holds. */
     public const CATEGORY_LEADS = ['', 'description', 'additional_description', 'meta_description'];
     public const PRODUCT_LEADS = ['', 'description_short', 'meta_description'];
-
-    /** Product features that hold the pack and the unit shown with the recommended product. */
-    public const CFG_FEATURE_PACK = 'M4P_MEGAMENU_FEATURE_PACK';
-    public const CFG_FEATURE_UNIT = 'M4P_MEGAMENU_FEATURE_UNIT';
 
     /** How long a subtitle taken from the catalogue may be. */
     public const LEAD_LENGTH = 160;
@@ -57,32 +59,27 @@ class M4pMenuRender
 
         $stored = Db::getInstance()->getValue(
             'SELECT `payload` FROM `' . _DB_PREFIX_ . 'm4p_menu_cache`
-             WHERE `cache_key` = "' . pSQL($key) . '"',
+             WHERE `cache_key` = "' . pSQL($key) . '"
+               AND `date_add` >= DATE_SUB(NOW(), INTERVAL ' . self::TTL . ' SECOND)',
+            false,
         );
 
         if (is_string($stored) && $stored !== '') {
             $payload = json_decode($stored, true);
             if (is_array($payload)) {
-                return $payload;
+                return M4pPanelRender::live($payload, date('Y-m-d H:i:s'));
             }
         }
 
         $payload = self::build($idShop, $idLang, $groups);
 
-        Db::getInstance()->insert(
-            'm4p_menu_cache',
-            [
-                'cache_key' => pSQL($key),
-                'id_shop' => (int) $idShop,
-                'payload' => pSQL((string) json_encode($payload), true),
-                'date_add' => date('Y-m-d H:i:s'),
-            ],
-            false,
-            true,
-            Db::REPLACE,
+        // The age is compared with NOW() above, so the database clock stamps it too.
+        Db::getInstance()->execute(
+            'REPLACE INTO `' . _DB_PREFIX_ . 'm4p_menu_cache` (`cache_key`, `id_shop`, `payload`, `date_add`)
+             VALUES ("' . pSQL($key) . '", ' . (int) $idShop . ', "' . pSQL((string) json_encode($payload), true) . '", NOW())',
         );
 
-        return $payload;
+        return M4pPanelRender::live($payload, date('Y-m-d H:i:s'));
     }
 
     /**
@@ -140,8 +137,8 @@ class M4pMenuRender
     }
 
     /**
-     * Empties the cache after a product change when the menu shows products:
-     * as entries, as children of a category, or in the panels of the category row.
+     * Expires the cache within PRODUCT_GRACE after a product change when the menu shows products:
+     * as entries, as children of a category, or in a panel block.
      *
      * @return void
      */
@@ -150,14 +147,81 @@ class M4pMenuRender
         $used = (bool) Db::getInstance()->getValue(
             'SELECT COUNT(*) FROM `' . _DB_PREFIX_ . 'm4p_menu_item`
              WHERE `type` = "' . pSQL(M4pMenuItem::TYPE_PRODUCT) . '"
-                OR `source` = "' . pSQL(M4pMenuItem::SOURCE_PRODUCTS) . '"
-                OR (`id_parent` = 0 AND `has_panel` = 1 AND `type` = "' . pSQL(M4pMenuItem::TYPE_CATEGORY) . '")',
+                OR `source` = "' . pSQL(M4pMenuItem::SOURCE_PRODUCTS) . '"',
             false,
         );
 
         if ($used) {
+            self::expireSoon();
+
+            return;
+        }
+        self::expireSoonForBlocks(['category_tree', 'brands']);
+    }
+
+    /**
+     * Expires the cache within PRODUCT_GRACE when a panel shown on the storefront holds a block of one of these types.
+     *
+     * @param string[] $types block types of M4pPanelLayout
+     *
+     * @return void
+     */
+    public static function expireSoonForBlocks(array $types): void
+    {
+        if (self::blocksUsed($types)) {
+            self::expireSoon();
+        }
+    }
+
+    /**
+     * Lets the stored menus live at most PRODUCT_GRACE more seconds: a run of product changes (an ERP sync)
+     * rebuilds each menu once per that time instead of once per change.
+     *
+     * @return void
+     */
+    public static function expireSoon(): void
+    {
+        Db::getInstance()->execute(
+            'UPDATE `' . _DB_PREFIX_ . 'm4p_menu_cache`
+             SET `date_add` = DATE_SUB(NOW(), INTERVAL ' . (self::TTL - self::PRODUCT_GRACE) . ' SECOND)
+             WHERE `date_add` > DATE_SUB(NOW(), INTERVAL ' . (self::TTL - self::PRODUCT_GRACE) . ' SECOND)',
+        );
+    }
+
+    /**
+     * Empties the cache when a panel shown on the storefront holds a block of one of these types.
+     *
+     * @param string[] $types block types of M4pPanelLayout
+     *
+     * @return void
+     */
+    public static function flushForBlocks(array $types): void
+    {
+        if (self::blocksUsed($types)) {
             self::flush();
         }
+    }
+
+    /**
+     * @param string[] $types
+     *
+     * @return bool
+     */
+    private static function blocksUsed(array $types): bool
+    {
+        $like = function (string $column) use ($types): string {
+            return '(' . implode(' OR ', array_map(function (string $type) use ($column) {
+                return $column . ' LIKE "%' . pSQL('"type":"' . $type . '"') . '%"';
+            }, $types)) . ')';
+        };
+
+        return (bool) Db::getInstance()->getValue(
+            'SELECT COUNT(*) FROM `' . _DB_PREFIX_ . 'm4p_menu_item` i
+             LEFT JOIN `' . _DB_PREFIX_ . 'm4p_menu_template` t ON t.`id_m4p_menu_template` = i.`id_template`
+             WHERE i.`has_panel` = 1 AND i.`id_parent` = 0
+               AND (' . $like('i.`panel_layout`') . ' OR ' . $like('i.`panel_overrides`') . ' OR ' . $like('t.`layout`') . ')',
+            false,
+        );
     }
 
     /**
@@ -186,20 +250,21 @@ class M4pMenuRender
             return [];
         }
 
-        $rows = self::withinDates($rows);
         $rows = self::allowedGroups($rows, $idShop, $groups);
 
         $objects = self::objects($rows, $idShop, $idLang, $groups);
         $children = self::catalogueChildren($rows, $idShop, $idLang, $groups);
-        $promos = self::promos($idShop, $idLang);
 
         $byParent = [];
+        $byId = [];
         foreach ($rows as $row) {
             $byParent[(int) $row['id_parent']][] = $row;
+            $byId[(int) $row['id_m4p_menu_item']] = $row;
         }
 
-        $nodes = self::nodes($byParent, 0, $objects, $children, $promos, $idLang);
+        $nodes = self::nodes($byParent, 0, $objects, $children, $idLang);
         $nodes = self::panelData($nodes, $idShop, $idLang);
+        $nodes = M4pPanelRender::resolve($nodes, $byId, $idShop, $idLang, $groups);
 
         // A module may add or change entries here. The result is what goes into
         // the cache, so this is the place for additions that hold for every
@@ -222,7 +287,6 @@ class M4pMenuRender
      * @param int $idParent
      * @param array<string, array<int, array{label: string, description: string, url: string}>> $objects
      * @param array<int, array<int, array{label: string, url: string}>> $children
-     * @param array<int, array<string, string>> $promos
      * @param int $idLang
      *
      * @return array<int, array<string, mixed>>
@@ -232,7 +296,6 @@ class M4pMenuRender
         int $idParent,
         array $objects,
         array $children,
-        array $promos,
         int $idLang
     ): array {
         $out = [];
@@ -271,15 +334,10 @@ class M4pMenuRender
                 'nofollow' => (bool) $row['nofollow'],
                 'devices' => (int) $row['devices'],
                 'has_panel' => (bool) $row['has_panel'],
-                'layout' => (string) $row['layout'],
-                'promo' => $promos[$id] ?? null,
                 'id_object' => (int) $row['id_object'],
-                'show_count' => (bool) ($row['show_count'] ?? true),
-                'group_products' => (int) ($row['group_products'] ?? 4),
-                'promo_product' => (bool) ($row['promo_product'] ?? true),
-                'id_product_promo' => (int) ($row['id_product_promo'] ?? 0),
-                'promo_kicker' => (string) ($row['promo_kicker'] ?? ''),
-                'children' => self::nodes($byParent, $id, $objects, $children, $promos, $idLang),
+                'date_from' => (string) ($row['date_from'] ?? ''),
+                'date_to' => (string) ($row['date_to'] ?? ''),
+                'children' => self::nodes($byParent, $id, $objects, $children, $idLang),
             ];
 
             if (in_array((string) $row['source'], [M4pMenuItem::SOURCE_CHILDREN, M4pMenuItem::SOURCE_PRODUCTS], true)) {
@@ -297,9 +355,8 @@ class M4pMenuRender
     }
 
     /**
-     * Adds what the category row draws in a panel of a category entry: the
-     * number of products, products under each group, the recommended product,
-     * the links under it and the category photo for the phone drawer.
+     * Adds to a category entry with a panel the number of its products, shown in the
+     * panel head, and its photo for the phone drawer.
      *
      * @param array<int, array<string, mixed>> $nodes top-level entries
      * @param int $idShop
@@ -309,80 +366,25 @@ class M4pMenuRender
      */
     private static function panelData(array $nodes, int $idShop, int $idLang): array
     {
-        $countIds = [];
-        $listLimits = [];
         $tops = [];
-
         foreach ($nodes as $node) {
-            if (!$node['has_panel'] || $node['type'] !== M4pMenuItem::TYPE_CATEGORY) {
-                continue;
-            }
-            $tops[] = $node['id_object'];
-            $countIds[] = $node['id_object'];
-            foreach ($node['children'] as $child) {
-                if ($child['type'] !== M4pMenuItem::TYPE_CATEGORY || $child['id_object'] <= 0) {
-                    continue;
-                }
-                $countIds[] = $child['id_object'];
-                if ($child['children'] === [] && $node['group_products'] > 0) {
-                    $listLimits[$child['id_object']] = max($listLimits[$child['id_object']] ?? 0, $node['group_products']);
-                }
+            if ($node['has_panel'] && $node['type'] === M4pMenuItem::TYPE_CATEGORY) {
+                $tops[] = $node['id_object'];
             }
         }
-
-        $links = self::panelLinks($idShop, $idLang);
         if ($tops === []) {
-            foreach ($nodes as $i => $node) {
-                $nodes[$i]['links'] = $links[$node['id']] ?? [];
-            }
-
             return $nodes;
         }
 
-        $counts = self::productCounts($countIds, $idShop);
-        $lists = self::firstProducts($listLimits, $idShop, $idLang);
-        $fallbacks = self::firstWithPhoto($tops, $idShop);
+        $counts = self::productCounts($tops, $idShop);
         $images = self::categoryImages($tops, $idShop, $idLang);
-
-        $picked = [];
-        foreach ($nodes as $node) {
-            if (!empty($node['promo_product']) && in_array($node['id_object'], $tops, true) && $node['has_panel']) {
-                $picked[] = $node['id_product_promo'] ?: ($fallbacks[$node['id_object']] ?? 0);
-                $picked[] = $fallbacks[$node['id_object']] ?? 0;
-            }
-        }
-        $cards = self::productCards(array_values(array_unique(array_filter($picked))), $idShop, $idLang);
-
         foreach ($nodes as $i => $node) {
-            $nodes[$i]['links'] = $links[$node['id']] ?? [];
             if (!$node['has_panel'] || $node['type'] !== M4pMenuItem::TYPE_CATEGORY) {
                 continue;
             }
-
-            $idCategory = $node['id_object'];
-            $nodes[$i]['count'] = $counts[$idCategory] ?? 0;
-            $nodes[$i]['image'] = $images[$idCategory]['jpg'] ?? '';
-            $nodes[$i]['image_webp'] = $images[$idCategory]['webp'] ?? '';
-
-            $product = null;
-            if (!empty($node['promo_product'])) {
-                $product = $cards[$node['id_product_promo']] ?? $cards[$fallbacks[$idCategory] ?? 0] ?? null;
-            }
-            $nodes[$i]['product'] = $product;
-
-            foreach ($node['children'] as $k => $child) {
-                if ($child['type'] !== M4pMenuItem::TYPE_CATEGORY || $child['id_object'] <= 0) {
-                    continue;
-                }
-                $nodes[$i]['children'][$k]['count'] = $counts[$child['id_object']] ?? 0;
-                if ($child['children'] === [] && $node['group_products'] > 0) {
-                    $nodes[$i]['children'][$k]['children'] = array_slice(
-                        $lists[$child['id_object']] ?? [],
-                        0,
-                        $node['group_products'],
-                    );
-                }
-            }
+            $nodes[$i]['count'] = $counts[$node['id_object']] ?? 0;
+            $nodes[$i]['image'] = $images[$node['id_object']]['jpg'] ?? '';
+            $nodes[$i]['image_webp'] = $images[$node['id_object']]['webp'] ?? '';
         }
 
         return $nodes;
@@ -395,7 +397,7 @@ class M4pMenuRender
      *
      * @return string
      */
-    private static function subtreeProductsJoin(int $idShop): string
+    public static function subtreeProductsJoin(int $idShop): string
     {
         return ' JOIN `' . _DB_PREFIX_ . 'category` c2
                    ON c2.`nleft` >= c.`nleft` AND c2.`nright` <= c.`nright` AND c2.`active` = 1
@@ -411,7 +413,7 @@ class M4pMenuRender
      *
      * @return array<int, int> products per category, subcategories included
      */
-    private static function productCounts(array $ids, int $idShop): array
+    public static function productCounts(array $ids, int $idShop): array
     {
         $ids = array_values(array_unique(array_filter(array_map('intval', $ids))));
         if ($ids === []) {
@@ -442,7 +444,7 @@ class M4pMenuRender
      *
      * @return array<int, array<int, array<string, mixed>>>
      */
-    private static function firstProducts(array $limits, int $idShop, int $idLang): array
+    public static function firstProducts(array $limits, int $idShop, int $idLang): array
     {
         if ($limits === []) {
             return [];
@@ -482,126 +484,9 @@ class M4pMenuRender
     }
 
     /**
-     * The first product with a photo in each category, the fallback for a panel without a picked one.
-     *
-     * @param int[] $ids
-     * @param int $idShop
-     *
-     * @return array<int, int>
-     */
-    private static function firstWithPhoto(array $ids, int $idShop): array
-    {
-        $rows = Db::getInstance()->executeS(
-            'SELECT c.`id_category` AS root, cp.`id_product`
-             FROM `' . _DB_PREFIX_ . 'category` c' . self::subtreeProductsJoin($idShop) . '
-             JOIN `' . _DB_PREFIX_ . 'image_shop` ims
-               ON ims.`id_product` = cp.`id_product` AND ims.`id_shop` = ' . (int) $idShop . ' AND ims.`cover` = 1
-             WHERE c.`id_category` IN (' . implode(',', array_map('intval', $ids)) . ')
-             ORDER BY c.`id_category`, (c2.`id_category` = c.`id_category`) DESC, c2.`nleft`, cp.`position`',
-        );
-
-        $out = [];
-        foreach (is_array($rows) ? $rows : [] as $row) {
-            $out[(int) $row['root']] = $out[(int) $row['root']] ?? (int) $row['id_product'];
-        }
-
-        return $out;
-    }
-
-    /**
-     * What the recommended product shows apart from its price, which depends on the visitor.
-     *
-     * @param int[] $ids
-     * @param int $idShop
-     * @param int $idLang
-     *
-     * @return array<int, array<string, mixed>>
-     */
-    private static function productCards(array $ids, int $idShop, int $idLang): array
-    {
-        if ($ids === []) {
-            return [];
-        }
-
-        $in = implode(',', array_map('intval', $ids));
-        $rows = Db::getInstance()->executeS(
-            'SELECT p.`id_product`, p.`reference`, ps.`minimal_quantity`, ps.`available_for_order`,
-                    pl.`name`, pl.`link_rewrite`, ims.`id_image`
-             FROM `' . _DB_PREFIX_ . 'product` p
-             JOIN `' . _DB_PREFIX_ . 'product_shop` ps
-               ON ps.`id_product` = p.`id_product` AND ps.`id_shop` = ' . (int) $idShop . ' AND ps.`active` = 1
-             JOIN `' . _DB_PREFIX_ . 'product_lang` pl
-               ON pl.`id_product` = p.`id_product` AND pl.`id_lang` = ' . (int) $idLang . '
-                  AND pl.`id_shop` = ' . (int) $idShop . '
-             LEFT JOIN `' . _DB_PREFIX_ . 'image_shop` ims
-               ON ims.`id_product` = p.`id_product` AND ims.`id_shop` = ' . (int) $idShop . ' AND ims.`cover` = 1
-             WHERE p.`id_product` IN (' . $in . ')',
-        );
-
-        $features = self::packAndUnit($ids, $idLang);
-        $link = Context::getContext()->link;
-        $imageType = ImageType::getFormattedName('medium');
-        $out = [];
-
-        foreach (is_array($rows) ? $rows : [] as $row) {
-            $id = (int) $row['id_product'];
-            $rewrite = (string) $row['link_rewrite'];
-            $out[$id] = [
-                'id' => $id,
-                'name' => (string) $row['name'],
-                'reference' => (string) $row['reference'],
-                'url' => $link->getProductLink($id, $rewrite, null, null, $idLang, $idShop),
-                'image' => (int) $row['id_image'] > 0 ? $link->getImageLink($rewrite, (string) $row['id_image'], $imageType) : '',
-                'image_webp' => (int) $row['id_image'] > 0 && self::webpEnabled()
-                    ? $link->getImageLink($rewrite, (string) $row['id_image'], $imageType, 'webp') : '',
-                'pack' => $features[$id]['pack'] ?? '',
-                'unit' => $features[$id]['unit'] ?? '',
-                'minimal_quantity' => max(1, (int) $row['minimal_quantity']),
-                'available_for_order' => (bool) $row['available_for_order'],
-            ];
-        }
-
-        return $out;
-    }
-
-    /**
-     * @param int[] $ids
-     * @param int $idLang
-     *
-     * @return array<int, array{pack?: string, unit?: string}>
-     */
-    private static function packAndUnit(array $ids, int $idLang): array
-    {
-        $wanted = array_filter([
-            'pack' => (int) Configuration::get(self::CFG_FEATURE_PACK),
-            'unit' => (int) Configuration::get(self::CFG_FEATURE_UNIT),
-        ]);
-        if ($wanted === []) {
-            return [];
-        }
-
-        $rows = Db::getInstance()->executeS(
-            'SELECT fp.`id_product`, fp.`id_feature`, fvl.`value`
-             FROM `' . _DB_PREFIX_ . 'feature_product` fp
-             JOIN `' . _DB_PREFIX_ . 'feature_value_lang` fvl
-               ON fvl.`id_feature_value` = fp.`id_feature_value` AND fvl.`id_lang` = ' . (int) $idLang . '
-             WHERE fp.`id_product` IN (' . implode(',', array_map('intval', $ids)) . ')
-               AND fp.`id_feature` IN (' . implode(',', $wanted) . ')',
-        );
-
-        $byFeature = array_flip($wanted);
-        $out = [];
-        foreach (is_array($rows) ? $rows : [] as $row) {
-            $out[(int) $row['id_product']][$byFeature[(int) $row['id_feature']]] = (string) $row['value'];
-        }
-
-        return $out;
-    }
-
-    /**
      * Whether the shop generates WebP thumbnails (Design › Image settings).
      */
-    private static function webpEnabled(): bool
+    public static function webpEnabled(): bool
     {
         return in_array('webp', explode(',', (string) Configuration::get('PS_IMAGE_FORMAT')), true);
     }
@@ -648,36 +533,27 @@ class M4pMenuRender
     }
 
     /**
-     * The links under the recommended product, per menu item.
+     * The name and address of stored rows in one language, as a link shows them; rows
+     * pointing at an object that is gone or disabled come back with an empty address.
      *
+     * @param array<int, array<string, mixed>> $rows stored rows with their texts in that language
      * @param int $idShop
      * @param int $idLang
      *
-     * @return array<int, array<int, array<string, string>>>
+     * @return array<int, array{label: string, url: string}> by row id
      */
-    private static function panelLinks(int $idShop, int $idLang): array
+    public static function linksOf(array $rows, int $idShop, int $idLang): array
     {
-        $rows = Db::getInstance()->executeS(
-            'SELECT z.`id_m4p_menu_item`, z.`icon`, zl.`title`, zl.`url`
-             FROM `' . _DB_PREFIX_ . 'm4p_menu_zone` z
-             JOIN `' . _DB_PREFIX_ . 'm4p_menu_item` i ON i.`id_m4p_menu_item` = z.`id_m4p_menu_item`
-             LEFT JOIN `' . _DB_PREFIX_ . 'm4p_menu_zone_lang` zl
-               ON zl.`id_m4p_menu_zone` = z.`id_m4p_menu_zone` AND zl.`id_lang` = ' . (int) $idLang . '
-             WHERE i.`id_shop` = ' . (int) $idShop . '
-               AND z.`kind` = "' . pSQL(M4pMenuZone::KIND_LINKS) . '" AND z.`active` = 1
-             ORDER BY z.`id_m4p_menu_item`, z.`position`',
-        );
-
+        $groups = array_map('intval', array_column(Group::getGroups($idLang, $idShop), 'id_group'));
+        $objects = self::objects($rows, $idShop, $idLang, $groups);
         $out = [];
-        foreach (is_array($rows) ? $rows : [] as $row) {
-            if (trim((string) $row['title']) === '' || trim((string) $row['url']) === '') {
-                continue;
-            }
-            $out[(int) $row['id_m4p_menu_item']][] = [
-                'label' => (string) $row['title'],
-                'url' => (string) $row['url'],
-                'icon' => (string) $row['icon'],
-                'icon_svg' => M4pMegaMenuIcons::svg((string) $row['icon'], 'm4p-menu__icon'),
+        foreach ($rows as $row) {
+            $object = $objects[(string) $row['type']][(int) $row['id_object']] ?? null;
+            $label = trim((string) $row['label']) !== '' ? (string) $row['label'] : (string) ($object['label'] ?? '');
+            $missing = in_array((string) $row['type'], M4pMenuItem::objectTypes(), true) && $object === null;
+            $out[(int) $row['id_m4p_menu_item']] = [
+                'label' => $label,
+                'url' => $missing ? '' : self::url($row, $object, $idLang),
             ];
         }
 
@@ -726,24 +602,34 @@ class M4pMenuRender
             return null;
         }
 
-        return ['type' => $type, 'text' => (string) $row['badge_text']];
+        $text = (string) $row['badge_text'];
+        if ($text === '') {
+            $text = self::badgeName($type);
+        }
+
+        return ['type' => $type, 'text' => $text];
     }
 
     /**
-     * @param array<int, array<string, mixed>> $rows
+     * The text of a badge left empty in the editor, in the language of the request.
      *
-     * @return array<int, array<string, mixed>>
+     * @param string $type
+     *
+     * @return string '' for a type without a name of its own
      */
-    private static function withinDates(array $rows): array
+    private static function badgeName(string $type): string
     {
-        $now = date('Y-m-d H:i:s');
-
-        return array_values(array_filter($rows, function (array $row) use ($now) {
-            $from = $row['date_from'] ?? null;
-            $to = $row['date_to'] ?? null;
-
-            return ($from === null || $from <= $now) && ($to === null || $to >= $now);
-        }));
+        $translator = Context::getContext()->getTranslator();
+        switch ($type) {
+            case 'new':
+                return $translator->trans('New', [], 'Modules.M4pmegamenu.Shop');
+            case 'sale':
+                return $translator->trans('Sale', [], 'Modules.M4pmegamenu.Shop');
+            case 'hot':
+                return $translator->trans('Hot', [], 'Modules.M4pmegamenu.Shop');
+            default:
+                return '';
+        }
     }
 
     /**
@@ -773,47 +659,6 @@ class M4pMenuRender
 
             return $allowed === [] || array_intersect($allowed, $groups) !== [];
         }));
-    }
-
-    /**
-     * @param int $idShop
-     * @param int $idLang
-     *
-     * @return array<int, array<string, string>>
-     */
-    private static function promos(int $idShop, int $idLang): array
-    {
-        $now = date('Y-m-d H:i:s');
-
-        $rows = Db::getInstance()->executeS(
-            'SELECT z.`id_m4p_menu_item`, z.`image`, zl.`title`, zl.`description`, zl.`cta`, zl.`url`
-             FROM `' . _DB_PREFIX_ . 'm4p_menu_zone` z
-             JOIN `' . _DB_PREFIX_ . 'm4p_menu_item` i ON i.`id_m4p_menu_item` = z.`id_m4p_menu_item`
-             LEFT JOIN `' . _DB_PREFIX_ . 'm4p_menu_zone_lang` zl
-               ON zl.`id_m4p_menu_zone` = z.`id_m4p_menu_zone` AND zl.`id_lang` = ' . (int) $idLang . '
-             WHERE i.`id_shop` = ' . (int) $idShop . '
-               AND z.`kind` = "' . pSQL(M4pMenuZone::KIND_PROMO) . '"
-               AND z.`active` = 1
-               AND (z.`date_from` IS NULL OR z.`date_from` <= "' . pSQL($now) . '")
-               AND (z.`date_to` IS NULL OR z.`date_to` >= "' . pSQL($now) . '")',
-        );
-
-        $out = [];
-        foreach (is_array($rows) ? $rows : [] as $row) {
-            if (trim((string) $row['title']) === '' && trim((string) $row['description']) === '') {
-                continue;
-            }
-
-            $out[(int) $row['id_m4p_menu_item']] = [
-                'title' => (string) $row['title'],
-                'description' => (string) $row['description'],
-                'cta' => (string) $row['cta'],
-                'url' => (string) $row['url'],
-                'image' => (string) $row['image'],
-            ];
-        }
-
-        return $out;
     }
 
     /**
@@ -853,7 +698,7 @@ class M4pMenuRender
      *
      * @return array<int, array<string, string>>
      */
-    private static function objectsOfType(string $type, array $ids, int $idShop, int $idLang, array $groups): array
+    public static function objectsOfType(string $type, array $ids, int $idShop, int $idLang, array $groups): array
     {
         if ($ids === []) {
             return [];
@@ -1183,8 +1028,8 @@ class M4pMenuRender
             'nofollow' => false,
             'devices' => 3,
             'has_panel' => false,
-            'layout' => '',
-            'promo' => null,
+            'date_from' => '',
+            'date_to' => '',
             'children' => [],
         ];
     }
@@ -1263,7 +1108,7 @@ class M4pMenuRender
      *
      * @return string
      */
-    private static function groupList(array $groups): string
+    public static function groupList(array $groups): string
     {
         $groups = array_filter(array_map('intval', $groups));
         if ($groups === []) {

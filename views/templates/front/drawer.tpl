@@ -20,7 +20,7 @@
       {foreach from=$entries item=entry}
         {if $entry.devices != 1}
           <li class="m4p-menu__drawer-item">
-            {if $entry.children}
+            {if ($entry.panel && $entry.panel.phone) || ($entry.children && !$entry.has_panel)}
               <button type="button" class="m4p-menu__drawer-open" aria-expanded="false">
                 <span>{$entry.label|escape:'html':'UTF-8'}</span><svg class="m4p-menu__chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg>
               </button>
@@ -28,36 +28,48 @@
                 {if $entry.url}
                   <li class="m4p-menu__drawer-item">
                     <a class="m4p-menu__drawer-link m4p-menu__drawer-link--all" href="{$entry.url|escape:'html':'UTF-8'}">
-                      {l s='Everything in %s' sprintf=[$entry.label|escape:'html':'UTF-8'] d='Modules.M4pmegamenu.Shop'}
+                      {l s='Everything in %s' sprintf=[$entry.label|htmlspecialchars] d='Modules.M4pmegamenu.Shop'}
                     </a>
                   </li>
                 {/if}
-                {foreach from=$entry.children item=column}
-                  {if $column.devices == 1}{continue}{/if}
-                  {if $column.children}
-                    <li class="m4p-menu__drawer-item">
-                      <button type="button" class="m4p-menu__drawer-open" aria-expanded="false">
-                        <span>{$column.label|escape:'html':'UTF-8'}</span><svg class="m4p-menu__chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg>
-                      </button>
-                      <ul class="m4p-menu__drawer-list" data-level="2" hidden>
-                        {if $column.url}
+                {if $entry.panel}
+                  {foreach from=$entry.panel.blocks item=block}
+                    {if !$block.phone}{continue}{/if}
+                    {if $block.type == 'category_tree'}
+                      {foreach from=$block.groups item=group}
+                        {if $group.products}
                           <li class="m4p-menu__drawer-item">
-                            <a class="m4p-menu__drawer-link m4p-menu__drawer-link--all" href="{$column.url|escape:'html':'UTF-8'}">
-                              {l s='Everything in %s' sprintf=[$column.label|escape:'html':'UTF-8'] d='Modules.M4pmegamenu.Shop'}
-                            </a>
+                            <button type="button" class="m4p-menu__drawer-open" aria-expanded="false">
+                              <span>{$group.label|escape:'html':'UTF-8'}</span><svg class="m4p-menu__chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg>
+                            </button>
+                            <ul class="m4p-menu__drawer-list" data-level="2" hidden>
+                              <li class="m4p-menu__drawer-item">
+                                <a class="m4p-menu__drawer-link m4p-menu__drawer-link--all" href="{$group.url|escape:'html':'UTF-8'}">
+                                  {l s='Everything in %s' sprintf=[$group.label|htmlspecialchars] d='Modules.M4pmegamenu.Shop'}
+                                </a>
+                              </li>
+                              {foreach from=$group.products item=link}
+                                <li class="m4p-menu__drawer-item"><a class="m4p-menu__drawer-link" href="{$link.url|escape:'html':'UTF-8'}"><span class="m4p-menu__label">{$link.label|escape:'html':'UTF-8'}</span></a></li>
+                              {/foreach}
+                            </ul>
                           </li>
+                        {else}
+                          <li class="m4p-menu__drawer-item"><a class="m4p-menu__drawer-link" href="{$group.url|escape:'html':'UTF-8'}"><span class="m4p-menu__label">{$group.label|escape:'html':'UTF-8'}</span></a></li>
                         {/if}
-                        {foreach from=$column.children item=link}
-                          {if $link.devices != 1}
-                            <li class="m4p-menu__drawer-item">{include file="module:m4p_megamenu/views/templates/front/link.tpl" node=$link class="m4p-menu__drawer-link"}</li>
-                          {/if}
-                        {/foreach}
-                      </ul>
-                    </li>
-                  {else}
-                    <li class="m4p-menu__drawer-item">{include file="module:m4p_megamenu/views/templates/front/link.tpl" node=$column class="m4p-menu__drawer-link"}</li>
-                  {/if}
-                {/foreach}
+                      {/foreach}
+                    {else}
+                      <li class="m4p-menu__drawer-item m4p-dwb m4p-dwb--{$block.type|escape:'html':'UTF-8'}">
+                        {include file=$block.tpl|default:"module:m4p_megamenu/views/templates/front/blocks/`$block.type`.tpl" block=$block entry=$entry m4p_phone=true}
+                      </li>
+                    {/if}
+                  {/foreach}
+                {else}
+                  {foreach from=$entry.children item=link}
+                    {if $link.devices != 1}
+                      <li class="m4p-menu__drawer-item">{include file="module:m4p_megamenu/views/templates/front/link.tpl" node=$link class="m4p-menu__drawer-link"}</li>
+                    {/if}
+                  {/foreach}
+                {/if}
               </ul>
             {else}
               {include file="module:m4p_megamenu/views/templates/front/link.tpl" node=$entry class="m4p-menu__drawer-link"}
