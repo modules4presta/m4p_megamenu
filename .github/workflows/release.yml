@@ -1,9 +1,9 @@
 name: Release
 
-# Gated on the CI workflow finishing successfully.
+# Gated on the CI workflow finishing successfully for a push to this repository.
 # Flow:
 #   1. push to main/master -> CI workflow runs all checks
-#   2. when CI completes with conclusion == success, this workflow fires
+#   2. when CI of that push completes with conclusion == success, this workflow fires
 #   3. it reads $this->version from the main module PHP file
 #   4. if tag vX.Y.Z does not yet exist -> tag, build ZIP, publish Release
 #
@@ -25,7 +25,9 @@ jobs:
     # Only release if the upstream CI run succeeded. Manual dispatch always runs.
     if: >-
       github.event_name == 'workflow_dispatch' ||
-      github.event.workflow_run.conclusion == 'success'
+      (github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_repository.full_name == github.repository)
     steps:
       - name: Checkout the commit CI validated
         uses: actions/checkout@v5
@@ -65,9 +67,10 @@ jobs:
 
       - name: Skip if tag already exists
         id: gate
+        env:
+          TAG: ${{ steps.meta.outputs.tag }}
         run: |
           set -e
-          TAG="${{ steps.meta.outputs.tag }}"
           if git rev-parse -q --verify "refs/tags/${TAG}" >/dev/null; then
             echo "Tag ${TAG} already exists - nothing to release."
             echo "skip=true" >> "$GITHUB_OUTPUT"
@@ -88,10 +91,11 @@ jobs:
 
       - name: Build module ZIP
         if: steps.gate.outputs.skip != 'true'
+        env:
+          MODULE_NAME: ${{ steps.meta.outputs.module_name }}
+          ZIP_NAME: ${{ steps.meta.outputs.zip_name }}
         run: |
           set -e
-          MODULE_NAME="${{ steps.meta.outputs.module_name }}"
-          ZIP_NAME="${{ steps.meta.outputs.zip_name }}"
 
           STAGE="/tmp/stage/${MODULE_NAME}"
           mkdir -p "$STAGE"
@@ -123,10 +127,9 @@ jobs:
 
       - name: Publish GitHub Release
         if: steps.gate.outputs.skip != 'true'
-        uses: softprops/action-gh-release@v3
-        with:
-          name: ${{ steps.meta.outputs.module_name }} ${{ steps.meta.outputs.version }}
-          tag_name: ${{ steps.meta.outputs.tag }}
-          target_commitish: ${{ github.event.workflow_run.head_sha || github.sha }}
-          generate_release_notes: true
-          files: dist/${{ steps.meta.outputs.zip_name }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          TITLE: ${{ steps.meta.outputs.module_name }} ${{ steps.meta.outputs.version }}
+          ZIP_NAME: ${{ steps.meta.outputs.zip_name }}
+        run: gh release create "$TAG" "dist/${ZIP_NAME}" --title "$TITLE" --generate-notes --verify-tag
